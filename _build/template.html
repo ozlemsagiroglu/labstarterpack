@@ -277,11 +277,15 @@ section.level{padding-top:40px; margin-bottom:40px; scroll-margin-top:70px;}
 .qq.answered .why{display:block;}
 .quiz .retry{margin-top:6px;}
 
+.howto{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:6px 0 26px;}
+.howto>div{display:flex; gap:10px; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.5;}
+.howto b{flex:0 0 26px; height:26px; border-radius:50%; background:var(--orange); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px;}
 .alt-run{margin-top:14px; border:1px dashed var(--line-2); border-radius:14px; padding:12px 16px; font-size:14px; color:var(--dim);}
 .alt-run summary{cursor:pointer; font-weight:700; color:var(--text); list-style:none;}
 .alt-run summary::-webkit-details-marker{display:none;}
 .alt-run summary::before{content:"▸ "; color:var(--orange);}
 .alt-run[open] summary::before{content:"▾ ";}
+.alt-run pre{background:var(--code-bg); color:var(--code-text); padding:12px 14px; border-radius:10px; overflow-x:auto; font-size:13px; line-height:1.5; margin:10px 0;}
 
 /* level complete banner */
 .lv-done{display:none; margin:26px 0; padding:22px; border-radius:20px; background:linear-gradient(120deg, color-mix(in srgb,var(--ok) 14%, var(--surface)), var(--surface)); border:1px solid color-mix(in srgb,var(--ok) 40%, var(--line));}
@@ -350,6 +354,12 @@ footer .wrap{display:flex; gap:24px; flex-wrap:wrap; justify-content:space-betwe
     <span class="tr">Kurslar birbirinden bağımsız; sıra ya da kilit yok. Ne yapacağını seçersen sana önerilen kursları sırasıyla gösteririz. Bildiğin bir konuyu doğrudan alıştırmalarını çözerek geçebilirsin.</span>
     <span class="en">Courses are independent; there's no order or lock. Pick what you'll be doing and we'll highlight the suggested courses in order. If you already know a topic, just solve its exercises.</span>
   </p>
+  <div class="howto">
+    <div><b>1</b><span class="tr">Hiç terminal kullanmadıysan <a href="#course-setup">Kurulum</a> ve <a href="#course-terminal">Terminal temelleri</a> ile başla.</span><span class="en">If you've never used a terminal, start with <a href="#course-setup">Setup</a> and <a href="#course-terminal">Terminal basics</a>.</span></div>
+    <div><b>2</b><span class="tr">Dersleri oku, kod kutularındaki komutları kendi terminalinde dene. Kutunun köşesindeki <em>Kopyala</em> düğmesi kodu kopyalar.</span><span class="en">Read the lessons and try the commands from the code boxes in your own terminal. The <em>Copy</em> button in the box's corner copies the code.</span></div>
+    <div><b>3</b><span class="tr">Alıştırmada bulduğun cevabı kutuya yaz ve <em>Kontrol et</em>'e bas. Takılırsan önce <em>İpucu</em>'na, sonra <em>Çözüm yolu</em>'na bak; çözüm yolu cevabı değil, onu bulduran komutu gösterir.</span><span class="en">Type the answer you found into the box and press <em>Check</em>. If you're stuck, open the <em>Hint</em>, then the <em>Solution path</em>; it shows the command that finds the answer, not the answer itself.</span></div>
+    <div><b>4</b><span class="tr">Terminal tekrarlarında bir şey çalıştırman gerekmez; adım adım ilerleyip çıktıları okursun.</span><span class="en">Terminal replays need nothing on your side; you step through and read the output.</span></div>
+  </div>
   <div class="cat-head" style="margin-top:0"><span class="tr">Ne yapacaksın?</span><span class="en">What will you be doing?</span></div>
   <div class="paths" id="paths"></div>
   <p class="path-note" id="pathNote"></p>

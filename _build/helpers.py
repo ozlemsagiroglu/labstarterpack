@@ -56,8 +56,8 @@ def TBL(head_tr, head_en, rows):
     """rows: [(cmd, tr, en)]"""
     h_tr = "".join(f"<th>{x}</th>" for x in head_tr)
     h_en = "".join(f"<th>{x}</th>" for x in head_en)
-    r_tr = "".join(f"<tr><td>{esc(c)}</td><td>{a}</td></tr>" for c, a, b in rows)
-    r_en = "".join(f"<tr><td>{esc(tr2en(c))}</td><td>{b}</td></tr>" for c, a, b in rows)
+    r_tr = "".join(f"<tr><td>{esc(r[0])}</td><td>{r[1]}</td></tr>" for r in rows)
+    r_en = "".join(f"<tr><td>{esc(r[3] if len(r) > 3 else tr2en(r[0]))}</td><td>{r[2]}</td></tr>" for r in rows)
     return (f'<div class="tbl tr"><table><thead><tr>{h_tr}</tr></thead><tbody>{r_tr}</tbody></table></div>'
             f'<div class="tbl en"><table><thead><tr>{h_en}</tr></thead><tbody>{r_en}</tbody></table></div>')
 

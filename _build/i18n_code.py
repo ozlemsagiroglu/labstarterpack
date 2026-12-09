@@ -3,6 +3,11 @@
 """
 
 PAIRS = [
+    ("[[ -d klasor ]]", "[[ -d folder ]]"),
+    ("# uzun dosya adını bir değişkende tut", "# keep the long file name in a variable"),
+    ("# önceki alıştırmanın kodunun devamı (counts, tax, filt tanımlı)", "# continues the previous exercise's code (counts, tax, filt defined)"),
+    ("# cutadapt çıktılarının klasörü", "# folder with the cutadapt output"),
+    ("# örnek bilgileri", "# sample information"),
     ("# alıştırma klasörüne geç", "# go to the exercise folder"),
     ("# dosyanın içeriğini ekrana bas", "# print the file to the screen"),
     # ---- yorumlar / comments

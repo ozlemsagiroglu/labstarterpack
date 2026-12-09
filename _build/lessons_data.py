@@ -5,6 +5,9 @@ from helpers import *
 PY_BASICS = LESSON("p-basics", "Python'a ilk adım", "First steps in Python",
     P("Python kodunu iki şekilde çalıştırırsın: terminalde <code>python3</code> yazıp açılan etkileşimli kabukta satır satır (çıkmak için <code>exit()</code>), ya da kodu <code>.py</code> uzantılı bir dosyaya yazıp <code>python3 betik.py</code> ile. Denemeler için kabuk, tekrar çalıştıracağın her şey için dosya.",
       "You run Python code in two ways: line by line in the interactive shell you get by typing <code>python3</code> in the terminal (leave with <code>exit()</code>), or by writing it into a <code>.py</code> file and running <code>python3 script.py</code>. Use the shell for trying things out and a file for anything you'll run again.") +
+    P("İlk betiğini yaz: alıştırma klasöründe bir dosya aç, içine tek satır yaz ve çalıştır.", "Write your first script: open a file in the exercise folder, put one line in it and run it.") +
+    CODE('cd ~/projects/starterpack-data\nnano ilk.py          # içine print("Merhaba Python") yaz, Ctrl+O, Enter, Ctrl+X\npython3 ilk.py       # Merhaba Python',
+         'cd ~/projects/starterpack-data\nnano first.py        # write print("Hello Python") in it, Ctrl+O, Enter, Ctrl+X\npython3 first.py     # Hello Python') +
     H4("Değişkenler ve türler", "Variables and types") +
     CODE('ornek = "S01"          # metin (str)\nokuma = 2140           # tam sayı (int)\nkalite = 0.91          # ondalıklı sayı (float)\nkontrol = True         # doğru/yanlış (bool)\n\nprint(ornek, okuma)\nprint(f"{ornek} örneğinde {okuma} okuma var")   # f-string: metnin içine değer yerleştirir\nprint(okuma / 4, okuma // 4)                     # bölme ve tam sayı bölmesi',
          'sample = "S01"         # text (str)\nreads = 2140           # whole number (int)\nquality = 0.91         # decimal number (float)\ncontrol = True         # true/false (bool)\n\nprint(sample, reads)\nprint(f"Sample {sample} has {reads} reads")    # f-string: puts values into text\nprint(reads / 4, reads // 4)                   # division and integer division') +
@@ -22,7 +25,16 @@ PY_BASICS = LESSON("p-basics", "Python'a ilk adım", "First steps in Python",
     CODE('with open("data/16s/metadata.tsv") as f:\n    baslik = f.readline()                      # ilk satır: sütun adları\n    for satir in f:\n        sutunlar = satir.rstrip("\\n").split("\\t")  # satır sonunu at, sekmeden böl\n        ornek, grup, yas = sutunlar[0], sutunlar[1], int(sutunlar[3])\n        print(ornek, grup, yas)',
          'with open("data/16s/metadata.tsv") as f:\n    header = f.readline()                      # first line: column names\n    for line in f:\n        cols = line.rstrip("\\n").split("\\t")      # drop the line end, split on tabs\n        sample, group, age = cols[0], cols[1], int(cols[3])\n        print(sample, group, age)') +
     P("Dosyadan okunan her şey metindir; sayı olarak kullanmak için <code>int()</code> ya da <code>float()</code> ile çevirirsin. <code>import</code> ise başka bir modülün (ör. <code>math</code>, <code>pandas</code>) fonksiyonlarını kullanmanı sağlar.",
-      "Everything read from a file is text; convert it with <code>int()</code> or <code>float()</code> to use it as a number. <code>import</code> lets you use functions from another module (e.g. <code>math</code>, <code>pandas</code>)."))
+      "Everything read from a file is text; convert it with <code>int()</code> or <code>float()</code> to use it as a number. <code>import</code> lets you use functions from another module (e.g. <code>math</code>, <code>pandas</code>).") +
+    H4("Hata mesajlarını okumak", "Reading error messages") +
+    P("Python bir hatada <code>Traceback</code> ile başlayan birkaç satır basar. Önce <strong>son satıra</strong> bak: hatanın türü ve kısa açıklaması orada. Bir üstteki satır, hatanın hangi satırda olduğunu söyler.",
+      "On an error Python prints a few lines starting with <code>Traceback</code>. Look at the <strong>last line</strong> first: it gives the error type and a short explanation. The line above tells you where it happened.") +
+    TBL(["Hata", "Genelde nedeni"], ["Error", "Usual cause"], [
+        ("FileNotFoundError", "Dosya yolu yanlış ya da Python'u başka bir klasörden başlattın.", "Wrong file path, or you started Python from another folder."),
+        ("IndentationError", "Girinti tutarsız: bir blokta 4 boşluk, ötekinde 2 ya da sekme.", "Inconsistent indentation: 4 spaces in one block, 2 or a tab in another."),
+        ("NameError", "Tanımlanmamış bir değişken ya da yazım hatası; ya da gereken satırı (ör. <code>import</code>) çalıştırmadın.", "An undefined variable or a typo; or you skipped a needed line (e.g. an <code>import</code>)."),
+        ("KeyError", "Sözlükte ya da tabloda o adla bir anahtar ya da sütun yok; büyük/küçük harfe bak.", "No key or column with that name in the dictionary or table; check upper/lower case."),
+        ("ModuleNotFoundError", "Paket bu ortamda kurulu değil ya da conda ortamını etkinleştirmedin.", "The package isn't installed in this environment, or you didn't activate the conda env.")]))
 
 PY_EX_AGE = EX("p_age", "Python ile dosya okumak", "Reading a file with Python",
     "pandas kullanmadan, yalnızca yukarıdaki dosya okuma kalıbıyla <code>data/16s/metadata.tsv</code> dosyasını oku. Yaşı (4. sütun) <strong>40'tan büyük</strong> kaç örnek var?",
@@ -50,7 +62,7 @@ PD_EX = EX("p_filter", "pandas ile süzmek", "Filtering with pandas",
     "pandas ile <code>metadata.tsv</code>'yi oku. <code>Treatment</code> grubunda olup cinsiyeti <code>M</code> olan kaç örnek var?",
     "Read <code>metadata.tsv</code> with pandas. How many samples are in the <code>Treatment</code> group <strong>and</strong> have sex <code>M</code>?",
     "İki koşulu <code>&amp;</code> ile birleştir, her birini paranteze al. Satır sayısını <code>len()</code> verir.", "Combine two conditions with <code>&amp;</code>, each in parentheses. <code>len()</code> gives the number of rows.",
-    'meta = pd.read_csv("data/16s/metadata.tsv", sep="\\t", index_col=0)\nsecim = meta[(meta["group"] == "Treatment") & (meta["sex"] == "M")]\nprint(len(secim))', where="python", ph=("sayı", "number"))
+    'import pandas as pd\nmeta = pd.read_csv("data/16s/metadata.tsv", sep="\\t", index_col=0)\nsecim = meta[(meta["group"] == "Treatment") & (meta["sex"] == "M")]\nprint(len(secim))', where="python", ph=("sayı", "number"))
 
 # ============================================================ R
 R_BASICS = LESSON("r-basics", "R'a ilk adım", "First steps in R",
