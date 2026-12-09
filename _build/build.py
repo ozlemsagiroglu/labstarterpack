@@ -11,7 +11,7 @@ OUT_DIR = os.path.join(HERE, "..") if os.path.basename(HERE) == "_build" else os
 from courses import COURSES, CATS, PATHS, RESOURCES, UNUSED
 
 REPO_URL = "https://github.com/umuraslan/lab-starterpack.git"
-SITE_URL = "https://umuraslan.github.io/lab-starterpack/"
+SITE_URL = "https://lab-starterpack.vercel.app/"
 DATA_ZIP = SITE_URL + "starterpack-data.zip"
 
 # Cevaplar: t = "num" (d ondalık) ya da "text"; birden çok kabul edilen değer olabilir.
