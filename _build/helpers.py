@@ -82,6 +82,20 @@ def H4(tr, en):
 def LESSON(id_, tr, en, body):
     return f'<div class="lesson" id="{id_}"><h3>{T(tr, en)}</h3>{body}</div>'
 
+
+# Alıştırma başına ek gereksinimler (veri paketi hepsinde gerekli)
+NEEDS = {
+    "l3_seqkit":   ("seqkit (conda ile kurulur)", "seqkit (installed with conda)"),
+    "l3_apptainer":("Apptainer (Linux ya da WSL)", "Apptainer (Linux or WSL)"),
+    "l5_nf_total": ("Nextflow ve Java (conda ile kurulur)", "Nextflow and Java (installed with conda)"),
+    "l6_shannon":  ("Python ve pandas", "Python and pandas"),
+    "l7_min_depth":("Python ve pandas", "Python and pandas"),
+    "l7_top_genus_treat": ("Python ve pandas", "Python and pandas"),
+    "l6_bray":     ("R ve vegan paketi", "R and the vegan package"),
+    "g_lsfiles":   ("git", "git"),
+}
+DEFAULT_NEED = ("yalnızca terminal", "a terminal only")
+
 WHERE = {
     "local": ("💻 kendi terminalin", "💻 your terminal"),
     "linux": ("🐧 Linux / WSL", "🐧 Linux / WSL"),
@@ -100,7 +114,8 @@ def EX(id_, title_tr, title_en, q_tr, q_en, hint_tr, hint_en, sol_code, where="l
     sol_extra = P(*sol_note) if sol_note[0] else ""
     alt_html = ALT_RUN(*alt) if alt else ""
     return f'''<div class="ex" id="{id_}">
-  <div class="bhead"><span class="badge b-ex">{T("Alıştırma", "Exercise")}</span><span class="badge where">{T(*w)}</span><span class="state"></span><h4>{T(title_tr, title_en)}</h4></div>
+  <div class="bhead"><span class="badge b-ex">{T("Alıştırma", "Exercise")}</span><span class="badge where">{T(*w)}</span><a class="badge b-data" href="#l0-clone">{T("📦 alıştırma verisi", "📦 exercise data")}</a><span class="state"></span><h4>{T(title_tr, title_en)}</h4></div>
+  <p class="needs">{T("Gerekenler: alıştırma verisi + " + NEEDS.get(id_, DEFAULT_NEED)[0], "You need: the exercise data + " + NEEDS.get(id_, DEFAULT_NEED)[1])}</p>
   <p class="q">{T(q_tr, q_en)}</p>
   <div class="ans-row"><input class="pill-input" autocomplete="off" spellcheck="false" data-ph-tr="{ph[0]}" data-ph-en="{ph[1]}"><button class="btn check">{T("Kontrol et", "Check")}</button></div>
   <div class="fb"></div>
@@ -153,6 +168,9 @@ def COURSE(id_, icon, cat, title_tr, title_en, short_tr, short_en, goal_tr, goal
     else:
         pre = f'<p class="prereq">{T("Ön bilgi gerekmez.", "No background needed.")}</p>'
     oc = UL(outcomes)
+    n_ex = sum(p.count('<div class="ex" id=') for p in parts)
+    if n_ex:
+        pre += f'<p class="prereq">📦 {T((f"Bu kurstaki {n_ex} alıştırma için alıştırma verisi gerekiyor:" if n_ex > 1 else "Bu kurstaki alıştırma için alıştırma verisi gerekiyor:"), (f"The {n_ex} exercises in this course need the exercise data:" if n_ex > 1 else "The exercise in this course needs the exercise data:"))} <a href="#l0-clone">{T("nasıl indirilir", "how to download it")}</a></p>'
     return f'''<section class="level" id="{id_}" data-cat="{cat}" data-level="{level}" data-icon="{icon}">
   <div class="lv-head">
     <div class="k"><span class="kicon">{icon}</span> {T("KURS", "COURSE")} · <span class="hcount"></span></div>
@@ -161,7 +179,7 @@ def COURSE(id_, icon, cat, title_tr, title_en, short_tr, short_en, goal_tr, goal
     <p class="goal">{T(goal_tr, goal_en)}</p>
     <div class="facts"><span class="tag">⏱ {T(time_tr, time_en)}</span><span class="tag lvl lvl{level}">{T(*lv)}</span></div>
     {pre}
-    <div class="outcomes"><b>{T("Bu kursun sonunda", "By the end of this course")}</b>{oc}</div>
+    <div class="outcomes"><b>{T("Bu kursun sonunda şunları yapabiliyor olacaksın", "By the end of this course you will be able to")}</b>{oc}</div>
     <div class="pbar"><i></i></div>
   </div>
   {"".join(parts)}
