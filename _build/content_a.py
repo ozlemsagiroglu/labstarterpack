@@ -11,7 +11,7 @@ L0 = LEVEL(0, "level-0", "Başlangıç: bilgisayarını hazırla", "Getting star
     "1–2 saat", "1–2 hours",
     [("Bilgisayarında bir Linux terminali açabileceksin (WSL, macOS ya da Linux).", "Open a Linux terminal on your machine (WSL, macOS or Linux)."),
      ("SSH anahtarı oluşturup GitHub hesabına ekleyeceksin.", "Create an SSH key and add it to your GitHub account."),
-     ("Bu repoyu klonlayıp sayfayı yerelden açacaksın.", "Clone this repo and open the page locally.")],
+     ("Alıştırma verisini indirip açacaksın.", "Download and unpack the exercise data.")],
     [
     LESSON("l0-why", "Neden Linux? Hangi dağıtım?", "Why Linux? Which distro?",
         P("Biyoinformatikte bir şekilde Linux kullanacaksın. Nedenleri:", "In bioinformatics you will end up using Linux one way or another. Reasons:") +
@@ -47,17 +47,18 @@ L0 = LEVEL(0, "level-0", "Başlangıç: bilgisayarını hazırla", "Getting star
           CODE("sudo apt update && sudo apt install -y git curl wget tree") +
         '</div>'
     ),
-    LESSON("l0-clone", "Bu repoyu bilgisayarına almak", "Getting this repo onto your machine",
-        P("Starter pack herkese açık bir GitHub reposunda duruyor. Sayfayı çevrimiçi de açabilirsin, ama alıştırmaların verisi için repoyu kendi bilgisayarına <strong>klonlaman</strong> gerekiyor. Herkese açık bir repoyu klonlamak için hesap ya da anahtar gerekmez:",
-          "The starter pack lives in a public GitHub repo. You can open the page online too, but for the exercise data you need to <strong>clone</strong> the repo to your machine. Cloning a public repo needs no account or key:") +
-        CODE("mkdir -p ~/projects && cd ~/projects\ngit clone {{REPO}}\ncd labstarterpack\nls") +
-        P("Sonra repodaki <code>index.html</code> dosyasını tarayıcıda aç: WSL'de <code>explorer.exe index.html</code>, macOS'ta <code>open index.html</code>, Linux'ta <code>xdg-open index.html</code>. İlerlemen o tarayıcıda saklanır. Bilgisayar değiştirirken sağ üstteki halkadan <strong>dışa aktar</strong>.",
-          "Then open the repo's <code>index.html</code> in your browser: in WSL <code>explorer.exe index.html</code>, on macOS <code>open index.html</code>, on Linux <code>xdg-open index.html</code>. Progress is stored in that browser. When switching machines, <strong>export</strong> from the ring at the top right.") +
-        P("Starter pack güncellendiğinde yeni hâlini almak için repo klasöründe <code>git pull</code> yeterli.", "When the starter pack is updated, run <code>git pull</code> in the repo folder to get the new version.")
+    LESSON("l0-clone", "Alıştırma verisini bilgisayarına almak", "Getting the exercise data onto your machine",
+        P("Bu sayfayı tarayıcıda açman yeterli; ilerlemen o tarayıcıda saklanır. Alıştırmalar ise kendi terminalinde çözülüyor ve bunun için küçük bir veri paketi (yaklaşık 2 MB) gerekiyor. Paketi indirip açman yeterli; GitHub hesabı gerekmez:",
+          "Opening this page in a browser is enough; your progress is stored in that browser. The exercises, however, are solved in your own terminal and need a small data package (about 2 MB). Download and unpack it; no GitHub account is needed:") +
+        CODE("mkdir -p ~/projects && cd ~/projects\ncurl -L -O {{DATA_ZIP}}\nunzip starterpack-data.zip\ncd starterpack-data\nls") +
+        P("Alıştırmalardaki bütün komutlar bu <code>starterpack-data</code> klasörünün içinden çalıştırılacak şekilde yazıldı. Klasörde <code>data/</code> (sentetik veriler), <code>workflows/</code> (Nextflow alıştırması) ve <code>envs/</code> (tüm araçlar için bir conda ortam dosyası) var.",
+          "All exercise commands are written to be run from inside this <code>starterpack-data</code> folder. It contains <code>data/</code> (synthetic data), <code>workflows/</code> (the Nextflow exercise) and <code>envs/</code> (a conda environment file for all the tools).") +
+        P("Starter pack'in GitHub reposuna erişimin varsa paketi indirmek yerine repoyu klonlayabilirsin; aynı dosyalar repoda da var ve güncellemeleri <code>git pull</code> ile alırsın.",
+          "If you have access to the starter pack's GitHub repo you can clone it instead of downloading the package; the same files are in the repo, and you get updates with <code>git pull</code>.")
     ),
     LESSON("l0-ssh", "GitHub için SSH anahtarı (isteğe bağlı)", "An SSH key for GitHub (optional)",
-        P("Bu repoyu klonlamak için anahtar gerekmez. Kendi kodunu GitHub'a <strong>göndermek</strong> (push) istediğinde ise GitHub her seferinde kim olduğunu sorar; bunun en pratik yolu bir SSH anahtarı. Git kursuna geçmeden önce yapman yeterli.",
-          "You don't need a key to clone this repo. When you want to <strong>push</strong> your own code to GitHub, though, GitHub needs to know who you are, and an SSH key is the most practical way. Doing it before the Git course is enough.") +
+        P("Kendi kodunu GitHub'a <strong>göndermek</strong> (push) istediğinde GitHub her seferinde kim olduğunu sorar; bunun en pratik yolu bir SSH anahtarı. Git kursuna geçmeden önce yapman yeterli.",
+          "When you want to <strong>push</strong> your own code to GitHub, GitHub needs to know who you are, and an SSH key is the most practical way. Doing it before the Git course is enough.") +
         H4("1. Anahtar çifti oluştur", "1. Create a key pair") +
         CODE('ssh-keygen -t ed25519 -C "adin.soyadin@ornek.edu.tr"\n# Enter\'a basarak varsayılan konumu kabul et, sonra bir parola belirle') +
         P("Bu iki dosya oluşturur: <code>~/.ssh/id_ed25519</code> (<strong>gizli</strong> anahtar, kimseyle paylaşma) ve <code>~/.ssh/id_ed25519.pub</code> (açık anahtar, paylaşılabilir).",
@@ -73,10 +74,10 @@ L0 = LEVEL(0, "level-0", "Başlangıç: bilgisayarını hazırla", "Getting star
              "Connecting to TRUBA works differently (OpenVPN and your TRUBA account password); see the connection lesson in the HPC course.", "ℹ️")
     ),
     EX("l0_secret", "İlk dosyan", "Your first file",
-       "Repoyu klonladıktan sonra <code>data/README_FIRST.txt</code> dosyasını terminalde ekrana yazdır. İçindeki <strong>gizli kelime</strong> ne?",
-       "After cloning the repo, print <code>data/README_FIRST.txt</code> in the terminal. What is the <strong>secret word</strong> inside?",
+       "Veri paketini açtıktan sonra <code>data/README_FIRST.txt</code> dosyasını terminalde ekrana yazdır. İçindeki <strong>gizli kelime</strong> ne?",
+       "After unpacking the data, print <code>data/README_FIRST.txt</code> in the terminal. What is the <strong>secret word</strong> inside?",
        "Bir dosyanın içeriğini ekrana basan komut üç harfli, adı da bir hayvanı andırıyor.", "The command that prints a file is three letters long and sounds like an animal.",
-       "cd ~/projects/lab-starterpack\ncat data/README_FIRST.txt", ph=("gizli kelime", "secret word")),
+       "cd ~/projects/starterpack-data\ncat data/README_FIRST.txt", ph=("gizli kelime", "secret word")),
     QUIZ("q0", "Kurulum sınavı", "Setup quiz", [
         ("Hangi dosya <strong>asla</strong> paylaşılmamalı?", "Which file must you <strong>never</strong> share?",
          [("~/.ssh/id_ed25519.pub", "~/.ssh/id_ed25519.pub"), ("~/.ssh/id_ed25519", "~/.ssh/id_ed25519"), ("~/.ssh/known_hosts", "~/.ssh/known_hosts")], 1,

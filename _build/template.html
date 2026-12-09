@@ -326,7 +326,7 @@ footer .wrap{display:flex; gap:24px; flex-wrap:wrap; justify-content:space-betwe
     </p>
     <div class="hero-actions">
       <a class="btn" id="startBtn" href="#roadmap"><span class="tr">Kursları gör</span><span class="en">Browse courses</span></a>
-      <a class="btn ghost" href="{{REPO_PAGE}}" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn ghost" href="{{DATA_ZIP}}"><span class="tr">Alıştırma verisi (zip)</span><span class="en">Exercise data (zip)</span></a>
     </div>
     <p class="hero-meta"><span class="tr">İlk sürüm: Umur Aslan · Genişletilmiş sürüm {{BUILD_DATE}}</span><span class="en">Original: Umur Aslan · Extended edition {{BUILD_DATE}}</span></p>
   </div>
@@ -376,6 +376,7 @@ footer .wrap{display:flex; gap:24px; flex-wrap:wrap; justify-content:space-betwe
    ===================================================================== */
 const CONFIG = {
   repoSsh: "{{REPO_SSH}}",
+  dataZip: "{{DATA_ZIP}}",
   storeKey: "arikan-starterpack-v1",
   version: 1
 };
@@ -540,7 +541,7 @@ function askAI(ex){
   const link = SITE_URL + '#' + ex.id;
   const prompt = T(
 `Arıkan Lab biyoinformatik starter pack'ini çalışıyorum ("${lvTitle}" kursu). Sayfa ve alıştırma burada: ${link}
-Alıştırma verisi bu repoda: ${CONFIG.repoSsh.replace(/\.git$/,'')}
+Alıştırma verisi: ${CONFIG.dataZip}
 Lütfen önce sayfadaki ilgili dersi ve alıştırmayı oku. Şu alıştırmada takıldım:
 
 "${q}"
@@ -550,7 +551,7 @@ Lütfen bana öğretmen gibi yardım et: cevabı doğrudan söyleme. Önce hangi
 Benim denediğim komut / aldığım hata:
 `,
 `I'm working through the Arıkan Lab bioinformatics starter pack (the "${lvTitle}" course). The page and exercise are here: ${link}
-The exercise data are in this repo: ${CONFIG.repoSsh.replace(/\.git$/,'')}
+The exercise data: ${CONFIG.dataZip}
 Please read the related lesson and exercise on that page first. I'm stuck on this exercise:
 
 "${q}"

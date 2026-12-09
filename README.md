@@ -2,7 +2,7 @@
 
 A set of self-paced bioinformatics courses for new members of the Arıkan Lab. The material covers the Linux command line, software environments, high-performance computing, workflow managers, and the analysis of 16S rRNA amplicon and shotgun metagenomic data. The content is available in Turkish and English.
 
-Online version: https://ozlemsagiroglu.github.io/labstarterpack/
+Online version: https://umuraslan.github.io/lab-starterpack/
 
 ## Courses
 
@@ -27,18 +27,15 @@ Each course contains reading sections, exercises that are solved in the learner'
 
 ## Usage
 
-Clone the repository and open `index.html` in a web browser:
+The course page can be used directly in a web browser at the address above. The exercises are solved in the learner's own terminal and require the exercise data package (approximately 2 MB), which is published together with the page:
 
 ```bash
-git clone https://github.com/ozlemsagiroglu/labstarterpack.git
-cd labstarterpack
+curl -L -O https://umuraslan.github.io/lab-starterpack/starterpack-data.zip
+unzip starterpack-data.zip
+cd starterpack-data
 ```
 
-The exercises use the small synthetic dataset in `data/` (approximately 2 MB). All tools required for the exercises can be installed into a single conda environment:
-
-```bash
-conda env create -f envs/starterpack.yml
-```
+The package contains the synthetic exercise data (`data/`), a small Nextflow pipeline (`workflows/`) and a conda environment file with all tools required for the exercises (`envs/starterpack.yml`). Users with access to this repository may clone it instead.
 
 Progress is stored in the browser's local storage and is therefore specific to one browser on one computer. It can be exported to and imported from a JSON file, and a summary report can be copied, from the progress menu at the top right of the page.
 
@@ -47,6 +44,7 @@ Progress is stored in the browser's local storage and is therefore specific to o
 | Path | Contents |
 |---|---|
 | `index.html` | The course page (generated; do not edit directly) |
+| `starterpack-data.zip` | Exercise data package (generated from `data/`, `workflows/` and `envs/`) |
 | `data/` | Synthetic exercise data |
 | `workflows/` | A small Nextflow pipeline and an example configuration |
 | `envs/` | Conda environment file |
@@ -58,7 +56,7 @@ The page is generated from the sources in `_build/`. Course structure is defined
 
 ```bash
 cd _build
-python3 build.py        # regenerates ../index.html
+python3 build.py        # regenerates ../index.html and ../starterpack-data.zip
 python3 test_page.py    # checks all exercise answers (requires Playwright)
 ```
 

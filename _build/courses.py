@@ -33,11 +33,11 @@ TEXT_MANY = LESSON("t-many", "Çok dosyaya tek komut", "One command, many files"
     NOTE("Paralellik × araç başına iş parçacığı, makinedeki çekirdek sayısını (<code>nproc</code>) aşmasın. 4 örnek × 8 iş parçacığı = 32 çekirdek.",
          "Parallel jobs × threads per tool should not exceed the machine's cores (<code>nproc</code>). 4 samples × 8 threads = 32 cores.", "🧮"))
 
-GIT_EX = EX("g_lsfiles", "Git neyi izliyor?", "What is Git tracking?",
-    "Bu repo klasöründe Git'in <code>data/16s/</code> altında izlediği (takip ettiği) kaç dosya var?",
-    "In this repo, how many files under <code>data/16s/</code> does Git track?",
+GIT_EX = EX("g_lsfiles", "İlk reponu oluştur", "Create your first repo",
+    "<code>starterpack-data</code> klasöründe bir Git reposu başlat (<code>git init</code>) ve <code>data/16s/</code> klasörünü ekle (<code>git add</code>). Git şimdi <code>data/16s/</code> altında kaç dosyayı izliyor?",
+    "In the <code>starterpack-data</code> folder, start a Git repo (<code>git init</code>) and add the <code>data/16s/</code> folder (<code>git add</code>). How many files under <code>data/16s/</code> is Git tracking now?",
     "<code>git ls-files</code> Git'in bildiği dosyaları listeler; bir klasör adı verebilirsin.", "<code>git ls-files</code> lists the files Git knows about; you can give it a folder.",
-    "git ls-files data/16s | wc -l", ph=("sayı", "number"))
+    "cd ~/projects/starterpack-data\ngit init\ngit add data/16s\ngit ls-files data/16s | wc -l", ph=("sayı", "number"))
 
 CONDA_SCRIPTS = LESSON("c-scripts", "conda'yı betiklerde ve Slurm işlerinde kullanmak", "Using conda in scripts and Slurm jobs",
     P("Terminalde <code>conda activate</code> çalışır, ama bir betiğin ya da Slurm işinin içinde çoğu zaman <em>\"conda init yapılmamış\"</em> hatası verir. Bunun nedeni betiklerin etkileşimsiz bir kabukta çalışması. Üç güvenilir yol var:",

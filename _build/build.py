@@ -3,13 +3,16 @@
 İçerik modüllerini şablona yerleştirir, cevapları hash'ler, logoyu gömer.
 Kullanım: python3 build.py  →  repo/index.html
 """
-import base64, datetime, hashlib, json, os, re, sys
+import base64, datetime, hashlib, json, os, re, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+# _build/ içinden çalışıyorsa çıktı repo köküne, değilse ./repo altına yazılır
+OUT_DIR = os.path.join(HERE, "..") if os.path.basename(HERE) == "_build" else os.path.join(HERE, "repo")
 from courses import COURSES, CATS, PATHS, RESOURCES, UNUSED
 
-REPO_URL = "https://github.com/ozlemsagiroglu/labstarterpack.git"
-SITE_URL = "https://ozlemsagiroglu.github.io/labstarterpack/"
+REPO_URL = "https://github.com/umuraslan/lab-starterpack.git"
+SITE_URL = "https://umuraslan.github.io/lab-starterpack/"
+DATA_ZIP = SITE_URL + "starterpack-data.zip"
 
 # Cevaplar: t = "num" (d ondalık) ya da "text"; birden çok kabul edilen değer olabilir.
 ANS = {
@@ -74,13 +77,31 @@ def main():
           .replace("{{LOGO_SYMBOL}}", logo)
           .replace("{{REPO_SSH}}", REPO_URL)
           .replace("{{SITE_URL}}", SITE_URL)
+          .replace("{{DATA_ZIP}}", DATA_ZIP)
           .replace("{{REPO_PAGE}}", REPO_URL[:-4])
           .replace("{{CATS}}", json.dumps([{"id": c, "tr": a, "en": e} for c, a, e in CATS], ensure_ascii=False))
           .replace("{{PATHS}}", json.dumps(PATHS, ensure_ascii=False))
           .replace("{{BUILD_DATE}}", datetime.date.today().strftime("%Y-%m")))
     assert "{{" not in t.replace("${", ""), re.findall(r"\{\{[A-Z_]+\}\}", t)
-    open(os.path.join(HERE, "..", "index.html"), "w", encoding="utf-8").write(t)
+    open(os.path.join(OUT_DIR, "index.html"), "w", encoding="utf-8").write(t)
     print(f"index.html: {len(t)/1024:.0f} KB, {len(ids)} parts, {len(ex_ids)} exercises")
+
+def make_zip():
+    """Alıştırma paketi: data/, workflows/, envs/ → starterpack-data.zip (sabit zaman damgalı, tekrarlanabilir)."""
+    path = os.path.join(OUT_DIR, "starterpack-data.zip")
+    files = []
+    for top in ("data", "workflows", "envs"):
+        for root, _, names in os.walk(os.path.join(OUT_DIR, top)):
+            for n in names:
+                files.append(os.path.relpath(os.path.join(root, n), OUT_DIR))
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel in sorted(files):
+            info = zipfile.ZipInfo("starterpack-data/" + rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
+            info.external_attr = 0o644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, open(os.path.join(OUT_DIR, rel), "rb").read())
+    print(f"starterpack-data.zip: {len(files)} files, {os.path.getsize(path)/1024:.0f} KB")
 
 if __name__ == "__main__":
     main()
+    make_zip()
