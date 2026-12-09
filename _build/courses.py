@@ -120,8 +120,8 @@ S16_PITFALLS = LESSON("s-pitfalls", "Ön işlemede dikkat edilecekler", "Things 
         ("Diferansiyel bolluk", "Yöntemler (MaAsLin, ANCOM-BC2, ALDEx2) farklı sonuçlar verebilir. Önemli bulguları ikinci bir yöntemle kontrol etmek güveni artırır.", "Methods (MaAsLin, ANCOM-BC2, ALDEx2) can disagree. Checking key findings with a second method adds confidence.")]))
 
 HPC_MODULES = LESSON("h-modules", "TRUBA'da yazılım: önce modüllere bak", "Software on TRUBA: check the modules first",
-    P("Bir aracı kendin kurmadan önce kümede hazır kurulu olup olmadığına bak. Kümelerde yazılımlar <strong>modül</strong> olarak sunulur; modülü yüklemek, aracı o oturum için kullanılabilir hâle getirir. Modül adları kümeden kümeye değişir; TRUBA'da <code>apps/ARAÇ/SÜRÜM</code> biçimindeki adlar yaygın.",
-      "Before installing a tool yourself, check whether the cluster already has it. Clusters offer software as <strong>modules</strong>; loading one makes the tool available for that session. Module names vary between clusters; on TRUBA names like <code>apps/TOOL/VERSION</code> are common.") +
+    P("Bir aracı kendin kurmadan önce kümede hazır kurulu olup olmadığına bak. Kümelerde yazılımlar <strong>modül</strong> olarak sunulur; modülü yüklemek, aracı o oturum için kullanılabilir hâle getirir. Modül adları kümeden kümeye değişir; TRUBA'da <code>apps/ARAÇ/SÜRÜM</code> biçimindeki adlar yaygın. Örneğin Nextflow'un ihtiyaç duyduğu Java için <code>module load apps/java/17</code>.",
+      "Before installing a tool yourself, check whether the cluster already has it. Clusters offer software as <strong>modules</strong>; loading one makes the tool available for that session. Module names vary between clusters; on TRUBA names like <code>apps/TOOL/VERSION</code> are common, e.g. <code>module load apps/java/17</code> for the Java that Nextflow needs.") +
     CT([("module avail", "Tüm modüller (uzun liste)", "All modules (long list)"),
         ("module -t avail 2>&1 | grep -i samtools", "Adında samtools geçenler, satır başına bir tane", "Those containing samtools, one per line"),
         ("module spider samtools", "Ayrıntılı arama (yalnızca Lmod kullanan kümelerde)", "Detailed search (only on clusters using Lmod)"),
@@ -143,6 +143,39 @@ HPC_MOD_EX = EX("h_module", "En yeni sürüm hangisi?", "Which is the newest ver
     "<code>data/hpc/module_avail.txt</code> is a sample of <code>module -t avail</code> output from a cluster. What is the <strong>newest</strong> samtools version in it? Give only the version number (e.g. <code>1.10</code>).",
     "Düz <code>sort</code> sürüm numaralarını yanlış sıralar. <code>sort</code>'un sürüm sıralaması yapan bir seçeneği var.", "Plain <code>sort</code> orders version numbers wrongly. <code>sort</code> has an option for version sorting.",
     "grep samtools data/hpc/module_avail.txt | sort -V | tail -n 1", ph=("sürüm", "version"))
+
+SHOT_OPTIONS = LESSON("sh-options", "Shotgun için araç seçenekleri", "Tool options for shotgun",
+    P("Shotgun analizinde de aynı adım için birden fazla yaygın araç var. Hangi pipeline'ı ya da aracı seçersen seç, sürümlerini ve kullandığın veritabanlarının sürümlerini yöntemlere yaz.",
+      "Shotgun analysis also has several common tools for each step. Whichever pipeline or tool you choose, record its version and the versions of the databases you used in your methods.") +
+    TBL(["Araç", "Ne yapar, ne zaman uygun"], ["Tool", "What it does, when it fits"], [
+        ("autoshotgun", "Nextflow pipeline'ı. Trimmomatic → minimap2 ile host temizleme → MetaPhlAn 4 ve HUMAnN 3 → metaSPAdes → MetaBAT2, MaxBin2, CONCOCT ve DAS Tool ile binning → CheckM2, GTDB-Tk, dRep, CoverM → AMRFinderPlus, CARD ve geNomad. TRUBA için hazır bir profili var. Gruplar arası istatistik yapmaz; tabloları üretir.", "A Nextflow pipeline: Trimmomatic → host removal with minimap2 → MetaPhlAn 4 and HUMAnN 3 → metaSPAdes → binning with MetaBAT2, MaxBin2, CONCOCT and DAS Tool → CheckM2, GTDB-Tk, dRep, CoverM → AMRFinderPlus, CARD and geNomad. It has a ready TRUBA profile. It produces tables but no between-group statistics."),
+        ("nf-core/taxprofiler", "Taksonomik profillemeye odaklanır; Kraken2/Bracken, MetaPhlAn ve başka araçları aynı veride paralel çalıştırıp tabloları ortak bir biçime getirir.", "Focuses on taxonomic profiling; runs Kraken2/Bracken, MetaPhlAn and other tools on the same data in parallel and brings the tables into a common format."),
+        ("nf-core/mag", "Assembly, binning ve MAG kalite/sınıflandırma adımlarına odaklanır.", "Focuses on assembly, binning and MAG quality/classification."),
+        ("MetaPhlAn + HUMAnN (bioBakery)", "Okuma tabanlı tür ve fonksiyon profili. Ayrı ayrı da çalıştırılabilir; iki aracın veritabanı sürümlerinin birbiriyle uyumlu olması gerekir.", "Read-based species and functional profiles. Can be run on their own; the database versions of the two tools must match."),
+        ("Kraken2 + Bracken", "k-mer tabanlı hızlı sınıflandırma ve tür düzeyinde bolluk tahmini. Veritabanı boyutu kadar bellek ister.", "Fast k-mer classification and species-level abundance estimates. Needs as much memory as the database size."),
+        ("fastp / Trimmomatic", "Adaptör ve kalite kesimi. Shotgun verisinde ikisi de yaygın.", "Adapter and quality trimming. Both are common for shotgun data."),
+        ("Bowtie2 / minimap2", "Host okumalarını referans genoma hizalayıp ayırmak için. minimap2 insan genomu gibi büyük referanslarda daha hızlıdır.", "Align reads to the host genome to separate host reads. minimap2 is faster on large references such as the human genome."),
+        ("MEGAHIT / metaSPAdes", "Assembly. MEGAHIT daha az bellek ister; metaSPAdes genelde daha uzun contig verir ama bellek ihtiyacı örnek karmaşıklığıyla artar.", "Assembly. MEGAHIT needs less memory; metaSPAdes usually gives longer contigs but its memory use grows with sample complexity.")]))
+
+SHOT_AUTO = LESSON("sh-autoshotgun", "autoshotgun ile çalıştırmak", "Running autoshotgun",
+    P("<a href='https://github.com/gulfenelifbagci/autoshotgun' target='_blank'>autoshotgun</a> eşli uçlu Illumina okumalarından tür ve fonksiyon profillerine, kalitesi kontrol edilmiş MAG'lere ve antimikrobiyal direnç genlerine kadar gider. Girdi olarak bir örnek tablosu ve veritabanı yolları verilir; yolu verilmeyen veritabanının adımı atlanır.",
+      "<a href='https://github.com/gulfenelifbagci/autoshotgun' target='_blank'>autoshotgun</a> goes from paired-end Illumina reads to species and functional profiles, quality-checked MAGs and antimicrobial resistance genes. You give it a samplesheet and database paths; a step whose database isn't given is skipped.") +
+    CODE("git clone https://github.com/gulfenelifbagci/autoshotgun.git\ncd autoshotgun\n\n# 1) FASTQ klasöründen örnek tablosu taslağı (R1/R2'yi adlarından eşler, samplesheet.csv yazar ve durur)\nnextflow run main.nf --input /yol/fastq/\n\n# 2) Tabloyu kontrol et; aynı örneğin farklı koşuları aynı sample adını almalı. Sonra:\nnextflow run main.nf -profile singularity \\\n    --input samplesheet.csv --outdir results \\\n    --host_fasta db/GRCh38.fa.gz \\\n    --metaphlan_db db/metaphlan --humann_nucleotide_db db/humann/chocophlan \\\n    --humann_protein_db db/humann/uniref --humann_utility_db db/humann/utility_mapping \\\n    --checkm2_db db/checkm2/uniref100.KO.1.dmnd --gtdbtk_db db/gtdbtk") +
+    UL([("Veritabanlarının nasıl indirileceği reponun <code>docs/databases.md</code> dosyasında. Bazıları onlarca GB; indirmeden önce disk ve kota durumuna bak.", "How to download each database is in the repo's <code>docs/databases.md</code>. Some are tens of GB; check disk space and quota first."),
+        ("Yalnızca okuma tabanlı analiz için <code>--skip_assembly</code>, host içermeyen örnekler için <code>--skip_host_removal</code> kullanılır.", "Use <code>--skip_assembly</code> for read-based analysis only, and <code>--skip_host_removal</code> for samples without a host."),
+        ("Ana sonuç tablosu <code>results/summary/mag_catalog.tsv</code>: her MAG için kalite, GTDB taksonomisi, tür kümesi ve direnç genleri.", "The main result table is <code>results/summary/mag_catalog.tsv</code>: quality, GTDB taxonomy, species cluster and resistance genes for each MAG.")]) +
+    H4("TRUBA'da", "On TRUBA") +
+    CODE("screen -S autoshotgun          # Nextflow iş gönderip bekler; oturum kapansa da çalışsın\nmodule load apps/java/17       # Nextflow için Java 17+\nnextflow run main.nf -profile truba,singularity --input samplesheet.csv --truba_queue hamsi ...") +
+    P("Pipeline'ın TRUBA profili her işi 56 çekirdekle gönderir (hamsi bunu istiyor), belleği çekirdek başına ister ve konteyner önbelleğini <code>/arf/scratch/$USER</code> altına koyar. <code>debug</code> kuyruğu 4 saatle sınırlı olduğu için uzun işler <code>--truba_queue hamsi</code> ile gönderilir.",
+      "The pipeline's TRUBA profile submits every job with 56 cores (hamsi requires it), requests memory per CPU and keeps the container cache under <code>/arf/scratch/$USER</code>. Because <code>debug</code> is limited to 4 hours, long jobs go to <code>--truba_queue hamsi</code>."))
+
+SHOT_NOTES = LESSON("sh-notes", "Shotgun'da dikkat edilecekler", "Things to watch in shotgun",
+    TBL(["Konu", "Not"], ["Topic", "Note"], [
+        ("Veritabanı sürümleri", "HUMAnN, MetaPhlAn'ın ürettiği profili kullanır ve ChocoPhlAn dosyaları belirli bir MetaPhlAn veritabanından üretilir. Sürümler uyuşmazsa HUMAnN'ın taksonomik adımı bozulur.", "HUMAnN builds on the MetaPhlAn profile, and its ChocoPhlAn files are built from a specific MetaPhlAn database. Mismatched versions break HUMAnN's taxonomic step."),
+        ("Host temizleme", "Bir çiftin yalnızca bir okuması host'a hizalanıyorsa diğeri de host kökenli olabilir. Çiftin ikisini birlikte atmak, host parçasının eş okuma üzerinden sızmasını önler.", "If only one read of a pair aligns to the host, its mate may be host-derived too. Dropping both reads keeps host fragments from leaking through the mate."),
+        ("Örnek başına ya da birleşik assembly", "Örnek başına assembly suş farklılıklarını ayrı tutar; birleşik (co-)assembly az okumalı örneklerde daha uzun contig verebilir ama suşları tek bir parçalı diziye karıştırabilir.", "Per-sample assembly keeps strain variation apart; co-assembly can give longer contigs for shallow samples but may merge strains into one fragmented consensus."),
+        ("MAG kalitesi", "MIMAG standardı: yüksek kalite için tamlık &gt; %90 ve kontaminasyon &lt; %5, orta kalite için ≥ %50 ve &lt; %10. Tam MIMAG yüksek kalite tanımı rRNA ve tRNA genlerini de ister.", "MIMAG standard: high quality means completeness &gt; 90% and contamination &lt; 5%, medium quality ≥ 50% and &lt; 10%. The full MIMAG high-quality definition also requires rRNA and tRNA genes."),
+        ("İstatistik", "Pipeline'lar bolluk tablolarını üretir; gruplar arası karşılaştırma çalışma tasarımına göre sonradan, R'da yapılır (R ile mikrobiyom kursu).", "Pipelines produce abundance tables; group comparisons are done afterwards in R, according to the study design (Microbiome statistics in R course).")]))
 
 RESOURCES = '''<div class="resources" id="resources"><div class="eyebrow">''' + T("Kaynaklar", "Resources") + '''</div>''' + UL([
     ("<a href='https://benjjneb.github.io/dada2/tutorial.html' target='_blank'>DADA2 tutorial</a> ve <a href='https://benjjneb.github.io/dada2/faq.html' target='_blank'>SSS</a>", "<a href='https://benjjneb.github.io/dada2/tutorial.html' target='_blank'>DADA2 tutorial</a> and <a href='https://benjjneb.github.io/dada2/faq.html' target='_blank'>FAQ</a>"),
@@ -311,14 +344,14 @@ COURSES = [
    [QZ("q16", "16S sınavı", "16S quiz", [("q7", 0), ("q7", 1), "flash", "maxee", ("q7", 3)])],
    prereq=[("course-r", "R ile mikrobiyom", "Microbiome in R"), ("course-python", "Python (alıştırmalar için)", "Python (for the exercises)")]),
  COURSE("course-shotgun", "🧫", "micro", "Shotgun metagenomik", "Shotgun metagenomics",
-   "fastp, host temizleme, Kraken2/Bracken, MetaPhlAn, HUMAnN, eggNOG, MAG.", "fastp, host removal, Kraken2/Bracken, MetaPhlAn, HUMAnN, eggNOG, MAGs.",
+   "Araç seçenekleri (autoshotgun, taxprofiler, mag), host temizleme, profilleme, MAG.", "Tool options (autoshotgun, taxprofiler, mag), host removal, profiling, MAGs.",
    "Shotgun verisinin her adımında ne olduğunu ve raporların nasıl okunduğunu öğrenmek. Çalışma tasarımı notları 16S kursunun ilk dersinde.",
    "Learn what happens at each shotgun step and how to read the reports. Study design notes are in the first lesson of the 16S course.",
    "4–5 saat", "4–5 hours", 3,
    [("Kraken2 raporundan host oranını ve baskın türleri bulacaksın.", "Find host fraction and dominant species in a Kraken2 report."),
     ("k-mer ve marker tabanlı profilleme farkını bileceksin.", "Know k-mer vs marker-based profiling."),
     ("Fonksiyonel analiz ve MAG adımlarını tanıyacaksın.", "Recognise the functional and MAG steps.")],
-   take("l7-shotgun", "r7_shotgun", "l7_host_m02", "l7_top_species_m03", "l7_akk_m04") +
+   take("l7-shotgun") + [SHOT_OPTIONS, SHOT_AUTO, SHOT_NOTES] + take("r7_shotgun", "l7_host_m02", "l7_top_species_m03", "l7_akk_m04") +
    [QZ("qs", "Shotgun sınavı", "Shotgun quiz", [("q7", 2), ("q7", 4), "krakmeta"])],
    prereq=[("course-text", "Metin işleme", "Text processing"), ("course-hpc", "HPC (gerçek veri için)", "HPC (for real data)")]),
 ]

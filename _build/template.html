@@ -515,7 +515,7 @@ function initExercises(){
     if(sol){ sol.classList.add('hidebox'); mk('🔍 Çözüm yolunu göster','🔍 Show solution path', () => {
         if(!sol.classList.contains('on')){ const it=item(id); it.peeked=true; save(); }
         sol.classList.toggle('on'); }); }
-    mk('🤖 Yapay zekâya sor','🤖 Ask an AI assistant', () => askAI(ex));
+    mk('📋 Soruyu kopyala (yapay zekâ için)','📋 Copy question (for an AI assistant)', () => askAI(ex));
     ex.appendChild(tools);
     const check = () => {
       if(!spec){ fb.textContent='?'; return; }
@@ -534,7 +534,7 @@ function initExercises(){
   });
 }
 
-/* ---------- Yapay zekâya sor: soruyu bağlamıyla kopyala, sohbet sayfasını aç ---------- */
+/* ---------- Soruyu bağlamıyla panoya kopyala ---------- */
 function askAI(ex){
   const lvl = ex.closest('section.level');
   const lvTitle = lvl ? $('h2', lvl).innerText.trim() : '';
@@ -561,10 +561,7 @@ Please help me like a tutor: don't give me the answer directly. First hint at wh
 
 What I tried / the error I got:
 `);
-  copyText(prompt).then(() => {
-    toast(T('Soru panoya kopyalandı','Prompt copied'));
-    window.open('https://claude.ai/new?q=' + encodeURIComponent(prompt), '_blank', 'noopener');
-  });
+  copyText(prompt).then(() => toast(T('Soru kopyalandı; kullandığın yapay zekâ aracına yapıştırabilirsin','Question copied; paste it into the AI assistant you use')));
 }
 
 /* ---------- terminal tekrarı / replay ---------- */
