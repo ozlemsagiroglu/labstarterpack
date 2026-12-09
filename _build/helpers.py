@@ -79,6 +79,26 @@ def MINIS(items):
 def H4(tr, en):
     return T(tr, en, "h4")
 
+
+def _abil(phrase):
+    """'... çevirmek' -> '... çevirebilmek' (Türkçe ünlü uyumu)"""
+    words = phrase.split(" ")
+    w = words[-1]
+    m = re.match(r"^(.*?)(mek|mak)$", w)
+    if not m:
+        return phrase
+    stem = m.group(1)
+    if stem.endswith("et") and w.endswith("etmek"):
+        stem = stem[:-1] + "d"
+    vowels = [c for c in stem if c in "aeıioöuüâ"]
+    back = vowels and vowels[-1] in "aıouâ"
+    buf = "y" if stem[-1] in "aeıioöuüâ" else ""
+    words[-1] = stem + buf + ("abilmek" if back else "ebilmek")
+    return " ".join(words)
+
+def _cap(s):
+    return s[:1].upper() + s[1:] if s else s
+
 def LESSON(id_, tr, en, body):
     return f'<div class="lesson" id="{id_}"><h3>{T(tr, en)}</h3>{body}</div>'
 
@@ -167,10 +187,12 @@ def COURSE(id_, icon, cat, title_tr, title_en, short_tr, short_en, goal_tr, goal
         pre = f'<p class="prereq">{T("Önerilen ön bilgi:", "Suggested background:")} {links}</p>'
     else:
         pre = f'<p class="prereq">{T("Ön bilgi gerekmez.", "No background needed.")}</p>'
-    oc = UL(outcomes)
+    oc = UL([(_cap(_abil(a)), _cap(b)) for a, b in outcomes])
     n_ex = sum(p.count('<div class="ex" id=') for p in parts)
     if n_ex:
-        pre += f'<p class="prereq">📦 {T((f"Bu kurstaki {n_ex} alıştırma için alıştırma verisi gerekiyor:" if n_ex > 1 else "Bu kurstaki alıştırma için alıştırma verisi gerekiyor:"), (f"The {n_ex} exercises in this course need the exercise data:" if n_ex > 1 else "The exercise in this course needs the exercise data:"))} <a href="#l0-clone">{T("nasıl indirilir", "how to download it")}</a></p>'
+        pre += (f'<div class="data-box"><span class="i">📦</span><div><b>{T("Önce alıştırma verisini indir", "Download the exercise data first")}</b>'
+                f'<span>{T((f"Bu kurstaki {n_ex} alıştırma, kendi terminalinde çözülüyor ve alıştırma verisini kullanıyor." if n_ex > 1 else "Bu kurstaki alıştırma, kendi terminalinde çözülüyor ve alıştırma verisini kullanıyor."), (f"The {n_ex} exercises in this course are solved in your own terminal and use the exercise data." if n_ex > 1 else "The exercise in this course is solved in your own terminal and uses the exercise data."))}</span></div>'
+                f'<div class="data-actions"><a class="btn small" href="starterpack-data.zip" download>{T("Veriyi indir (zip)", "Download data (zip)")}</a><a class="linkbtn" href="#l0-clone">{T("Nasıl açılır?", "How to unpack it")}</a></div></div>')
     return f'''<section class="level" id="{id_}" data-cat="{cat}" data-level="{level}" data-icon="{icon}">
   <div class="lv-head">
     <div class="k"><span class="kicon">{icon}</span> {T("KURS", "COURSE")} · <span class="hcount"></span></div>
@@ -179,7 +201,7 @@ def COURSE(id_, icon, cat, title_tr, title_en, short_tr, short_en, goal_tr, goal
     <p class="goal">{T(goal_tr, goal_en)}</p>
     <div class="facts"><span class="tag">⏱ {T(time_tr, time_en)}</span><span class="tag lvl lvl{level}">{T(*lv)}</span></div>
     {pre}
-    <div class="outcomes"><b>{T("Bu kursun sonunda şunları yapabiliyor olacaksın", "By the end of this course you will be able to")}</b>{oc}</div>
+    <div class="outcomes"><b>{T("Kazanımlar", "Learning outcomes")}</b>{oc}</div>
     <div class="pbar"><i></i></div>
   </div>
   {"".join(parts)}

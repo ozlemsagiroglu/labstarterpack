@@ -256,7 +256,7 @@ COURSES = [
    "Tabloları Excel'e açmadan süzmek, onlarca örneği tek döngüyle işlemek ve veriyi güvenle taşımak.",
    "Filter tables without Excel, process dozens of samples in one loop, and move data safely.",
    "4–5 saat", "4–5 hours", 2,
-   [("TSV tablolarından sütun seçmek, satırları süzmek ve saymak", "select columns from TSV tables, filter rows and count them"),
+   [("TSV tablolarında sütun seçip satırları süzüp saymak", "select columns from TSV tables, filter rows and count them"),
     ("aynı komutu döngüyle ve paralel olarak çok sayıda örnekte çalıştırmak", "run the same command over many samples, in a loop or in parallel"),
     ("veriyi rsync ile taşıyıp md5sum ile doğrulamak", "move data with rsync and verify it with md5sum")],
    take("l2-text", "l2-awk", "l2-loops") + [TEXT_MANY] + take("l2-long", "l2-transfer", "l2_total_reads", "l2_min_sample", "l2_md5", "l2_phyla", "l2_short", "l2_sum_s02") +
@@ -295,7 +295,7 @@ COURSES = [
    "Submit, monitor and debug jobs on a supercomputer. Applies to every cluster, even without a TRUBA account.",
    "3–4 saat", "3–4 hours", 2,
    [("giriş ve hesaplama düğümlerinin farkını açıklamak", "explain the difference between login and compute nodes"),
-    ("bir Slurm işi yazmak, göndermek, izlemek ve gerekirse iptal etmek", "write, submit, monitor and, if needed, cancel a Slurm job"),
+    ("bir Slurm işini yazıp gönderip izlemek", "write, submit and monitor a Slurm job"),
     ("çok sayıda küçük işi tek bir düğümde toplamak", "pack many small tasks into a single node"),
     ("çöken bir işin nedenini log dosyasından bulmak", "find out from its log why a job failed")],
    take("l4-concepts", "l4-truba") + [HPC_CONNECT] + take("l4-slurm", "l4-arrays") + [HPC_MODULES, HPC_MOD_EX, HPC_PACK] + take("r4_truba", "l4_array", "l4_pending_ayse", "l4_exit") +

@@ -121,6 +121,14 @@ kbd{font-family:var(--mono); font-size:.8em; border:1px solid var(--line-2); bor
 .lvl2{background:color-mix(in srgb, #e8b130 18%, transparent) !important; color:#b7851c !important;}
 .lvl3{background:color-mix(in srgb, #e0457b 14%, transparent) !important; color:#d0386d !important;}
 .prereq{color:var(--faint); font-size:14px; margin:14px 0 0;}
+.data-box{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:16px 0 0; padding:14px 18px; max-width:860px; border-radius:14px;
+  background:color-mix(in srgb, var(--orange) 12%, var(--surface)); border:1.5px solid color-mix(in srgb, var(--orange) 55%, transparent);}
+.data-box > .i{font-size:24px;}
+.data-box > div:not(.data-actions){flex:1; min-width:240px;}
+.data-box b{display:block; font-size:15.5px; margin-bottom:2px; color:var(--text);}
+.data-box > div:not(.data-actions) > span{display:block; color:var(--dim); font-size:14px;}
+.data-box .data-actions{display:flex; gap:8px; align-items:center;}
+.data-box .data-actions .linkbtn{text-decoration:none;}
 .kicon{font-size:16px;}
 .resources{margin:60px 0 0; padding:24px; background:var(--surface); border:1px solid var(--line); border-radius:20px; max-width:880px;}
 .resources ul{color:var(--dim); margin:10px 0 0;}
@@ -324,8 +332,8 @@ footer .wrap{display:flex; gap:24px; flex-wrap:wrap; justify-content:space-betwe
     <h1>Arıkan Lab</h1>
     <p class="sub"><span class="tr">Starter Pack · Biyoinformatik kursları</span><span class="en">Starter Pack · Bioinformatics courses</span></p>
     <p class="lead">
-      <span class="tr">Terminalden 16S ve shotgun metagenomiğe kadar 12 bağımsız kurs. Hepsini bitirmen gerekmiyor: ne yapacağını seç, sana gereken kurslardan başla. Her kursta okuma, kendi terminalinde çözeceğin alıştırmalar, ağır analizler için adım adım terminal tekrarları ve kısa sınavlar var. İlerlemen otomatik kaydedilir.</span>
-      <span class="en">12 independent courses, from the terminal to 16S and shotgun metagenomics. You don't need to finish them all: pick what you'll be doing and start with the courses you need. Each course has reading, exercises you solve in your own terminal, step-by-step terminal replays for heavy analyses, and short quizzes. Your progress is saved automatically.</span>
+      <span class="tr">Terminalden 16S ve shotgun metagenomiğe kadar 12 bağımsız kurs. Ne yapacağını seç ve sana gereken kurslardan başla. Her kursta okuma, kendi terminalinde çözeceğin alıştırmalar, ağır analizler için adım adım terminal tekrarları ve kısa sınavlar var. İlerlemen otomatik kaydedilir.</span>
+      <span class="en">12 independent courses, from the terminal to 16S and shotgun metagenomics. Pick what you'll be doing and start with the courses you need. Each course has reading, exercises you solve in your own terminal, step-by-step terminal replays for heavy analyses, and short quizzes. Your progress is saved automatically.</span>
     </p>
     <div class="hero-actions">
       <a class="btn" id="startBtn" href="#roadmap"><span class="tr">Kursları gör</span><span class="en">Browse courses</span></a>
@@ -345,6 +353,9 @@ footer .wrap{display:flex; gap:24px; flex-wrap:wrap; justify-content:space-betwe
   <div class="cat-head" style="margin-top:0"><span class="tr">Ne yapacaksın?</span><span class="en">What will you be doing?</span></div>
   <div class="paths" id="paths"></div>
   <p class="path-note" id="pathNote"></p>
+  <div class="data-box" style="margin-top:22px"><span class="i">📦</span><div><b><span class="tr">Alıştırmalar için önce veri paketini indir</span><span class="en">Download the data package before the exercises</span></b>
+    <span><span class="tr">Kurslardaki alıştırmalar kendi terminalinde, küçük bir sentetik veri paketiyle (yaklaşık 2 MB) çözülüyor. Terminal tekrarları ve sınavlar için bir şey indirmen gerekmez.</span><span class="en">The exercises are solved in your own terminal with a small synthetic data package (about 2 MB). Terminal replays and quizzes need no download.</span></span></div>
+    <div class="data-actions"><a class="btn small" href="starterpack-data.zip" download><span class="tr">Veriyi indir (zip)</span><span class="en">Download data (zip)</span></a><a class="linkbtn" href="#l0-clone"><span class="tr">Nasıl açılır?</span><span class="en">How to unpack it</span></a></div></div>
   <div id="catalog"></div>
 </section>
 
