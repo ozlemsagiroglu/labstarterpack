@@ -2,7 +2,7 @@
 
 A set of self-paced bioinformatics courses for new members of the Arıkan Lab. The material covers the Linux command line, software environments, high-performance computing, workflow managers, and the analysis of 16S rRNA amplicon and shotgun metagenomic data. The content is available in Turkish and English.
 
-Online version: https://lab-starterpack.vercel.app/
+Online version: https://ozlemsagiroglu.github.io/labstarterpack/
 
 ## Courses
 
@@ -30,7 +30,7 @@ Each course contains reading sections, exercises that are solved in the learner'
 The course page can be used directly in a web browser at the address above. The exercises are solved in the learner's own terminal and require the exercise data package (approximately 2 MB), which is published together with the page:
 
 ```bash
-curl -L -O https://lab-starterpack.vercel.app/starterpack-data.zip
+curl -L -O https://ozlemsagiroglu.github.io/labstarterpack/starterpack-data.zip
 unzip starterpack-data.zip
 cd starterpack-data
 ```
