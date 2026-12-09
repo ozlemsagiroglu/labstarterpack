@@ -3,6 +3,8 @@
 """
 
 PAIRS = [
+    ("# alıştırma klasörüne geç", "# go to the exercise folder"),
+    ("# dosyanın içeriğini ekrana bas", "# print the file to the screen"),
     # ---- yorumlar / comments
     ("# Enter'a basarak varsayılan konumu kabul et, sonra bir parola belirle", "# press Enter to accept the default location, then set a passphrase"),
     ('# "Hi kullanici! You\'ve successfully authenticated..." görmelisin', '# you should see "Hi username! You\'ve successfully authenticated..."'),
@@ -94,6 +96,16 @@ PAIRS = [
     ('"adin.soyadin@ornek.edu.tr"', '"name.surname@example.edu"'),
     ("[grafik / plot]  İleri okumalar ~240. bazda, [[geri okumalar ~160. bazda]] kalite eşiğinin altına iniyor.",
      "[plot]  Forward reads drop below the quality threshold at ~240 bases, [[reverse reads at ~160]]."),
+    ("(düzenleyicide üçüncü satırı \"Filtre: maxEE=3\" yaptık ve kaydettik)", "(in the editor we changed line three to \"Filter: maxEE=3\" and saved)"),
+    ("(düzenleyicide üçüncü satırı \"Filtre: maxEE=1\" yaptık ve kaydettik)", "(in the editor we changed line three to \"Filter: maxEE=1\" and saved)"),
+    ("maxEE çakışması çözüldü", "Resolve maxEE conflict"),
+    ("maxEE 3 yapıldı", "Set maxEE to 3"),
+    ("maxEE 1 yapıldı", "Set maxEE to 1"),
+    ("Deney notları", "Experiment notes"),
+    ("İkinci deney", "Second experiment"),
+    ("Filtre: maxEE", "Filter: maxEE"),
+    ("notlar.txt", "notes.txt"),
+    ("esik-3", "threshold-3"),
     # ---- terminal başlıkları / terminal titles
     ("(örnek)", "(example)"),
     ("ayse@sunucu", "ayse@server"),

@@ -44,13 +44,17 @@ L0 = LEVEL(0, "level-0", "Başlangıç: bilgisayarını hazırla", "Getting star
         '</div><div class="tabp" id="os-lin">' +
           P("Zaten Linux'tasın. Ubuntu LTS değilsen de sorun yok; paket yöneticin farklı olabilir (<code>apt</code> yerine <code>dnf</code> gibi) ama bu paketteki her şey çalışır.",
             "You are already on Linux. Not on Ubuntu LTS? Fine: your package manager may differ (<code>dnf</code> instead of <code>apt</code>) but everything here works.") +
-          CODE("sudo apt update && sudo apt install -y git curl wget tree") +
+          CODE("sudo apt update && sudo apt install -y git curl wget unzip tree") +
+          P("<code>sudo</code> komutu yönetici yetkisiyle çalıştırır; <code>apt</code> Ubuntu'nun paket yöneticisidir: <code>update</code> paket listesini yeniler, <code>install</code> paketleri kurar.", "<code>sudo</code> runs a command with administrator rights; <code>apt</code> is Ubuntu's package manager: <code>update</code> refreshes the package list and <code>install</code> installs packages.") +
         '</div>'
     ),
     LESSON("l0-clone", "Alıştırma verisini bilgisayarına almak", "Getting the exercise data onto your machine",
         P("Bu sayfayı tarayıcıda açman yeterli; ilerlemen o tarayıcıda saklanır. Alıştırmalar ise kendi terminalinde çözülüyor ve bunun için küçük bir veri paketi (yaklaşık 2 MB) gerekiyor. Paketi indirip açman yeterli; GitHub hesabı gerekmez:",
           "Opening this page in a browser is enough; your progress is stored in that browser. The exercises, however, are solved in your own terminal and need a small data package (about 2 MB). Download and unpack it; no GitHub account is needed:") +
-        CODE("mkdir -p ~/projects && cd ~/projects\ncurl -L -O {{DATA_ZIP}}\nunzip starterpack-data.zip\ncd starterpack-data\nls") +
+        CODE("mkdir -p ~/projects            # ev dizininde projects adlı bir klasör oluştur\ncd ~/projects                  # o klasöre geç\ncurl -L -O {{DATA_ZIP}}        # paketi internetten indir\nunzip starterpack-data.zip     # sıkıştırılmış paketi aç\ncd starterpack-data            # açılan klasöre geç\nls                             # içindekileri listele",
+             "mkdir -p ~/projects            # create a folder called projects in your home directory\ncd ~/projects                  # move into that folder\ncurl -L -O {{DATA_ZIP}}        # download the package\nunzip starterpack-data.zip     # unpack the compressed package\ncd starterpack-data            # move into the unpacked folder\nls                             # list what's inside") +
+        P("Bu komutların hepsi Terminal temelleri kursunda ayrıntısıyla anlatılıyor; şimdilik sırayla kopyalayıp yapıştırman yeterli. <code>unzip: command not found</code> hatası alırsan önce <code>sudo apt install unzip</code> çalıştır (<code>sudo</code> komutu yönetici yetkisiyle çalıştırır ve Linux şifreni sorar).",
+          "All of these commands are explained in detail in the Terminal basics course; for now, copying and pasting them in order is enough. If you get <code>unzip: command not found</code>, first run <code>sudo apt install unzip</code> (<code>sudo</code> runs a command with administrator rights and asks for your Linux password).") +
         P("Alıştırmalardaki bütün komutlar bu <code>starterpack-data</code> klasörünün içinden çalıştırılacak şekilde yazıldı. Klasörde <code>data/</code> (sentetik veriler), <code>workflows/</code> (Nextflow alıştırması) ve <code>envs/</code> (tüm araçlar için bir conda ortam dosyası) var.",
           "All exercise commands are written to be run from inside this <code>starterpack-data</code> folder. It contains <code>data/</code> (synthetic data), <code>workflows/</code> (the Nextflow exercise) and <code>envs/</code> (a conda environment file for all the tools).") +
         P("Starter pack'in GitHub reposuna erişimin varsa paketi indirmek yerine repoyu klonlayabilirsin; aynı dosyalar repoda da var ve güncellemeleri <code>git pull</code> ile alırsın.",
@@ -77,7 +81,7 @@ L0 = LEVEL(0, "level-0", "Başlangıç: bilgisayarını hazırla", "Getting star
        "Veri paketini açtıktan sonra <code>data/README_FIRST.txt</code> dosyasını terminalde ekrana yazdır. İçindeki <strong>gizli kelime</strong> ne?",
        "After unpacking the data, print <code>data/README_FIRST.txt</code> in the terminal. What is the <strong>secret word</strong> inside?",
        "Bir dosyanın içeriğini ekrana basan komut üç harfli, adı da bir hayvanı andırıyor.", "The command that prints a file is three letters long and sounds like an animal.",
-       "cd ~/projects/starterpack-data\ncat data/README_FIRST.txt", ph=("gizli kelime", "secret word")),
+       "cd ~/projects/starterpack-data     # alıştırma klasörüne geç\ncat data/README_FIRST.txt          # dosyanın içeriğini ekrana bas", ph=("gizli kelime", "secret word")),
     QUIZ("q0", "Kurulum sınavı", "Setup quiz", [
         ("Hangi dosya <strong>asla</strong> paylaşılmamalı?", "Which file must you <strong>never</strong> share?",
          [("~/.ssh/id_ed25519.pub", "~/.ssh/id_ed25519.pub"), ("~/.ssh/id_ed25519", "~/.ssh/id_ed25519"), ("~/.ssh/known_hosts", "~/.ssh/known_hosts")], 1,
@@ -111,6 +115,9 @@ L1 = LEVEL(1, "level-1", "Terminal temelleri", "Terminal basics",
         P("Terminal, bilgisayara metinle komut verdiğin penceredir; içinde çalışan programa <strong>kabuk</strong> (shell) denir. Ubuntu'da bu genelde <code>bash</code>, macOS'ta <code>zsh</code>. Her komut aynı kalıbı izler:",
           "The terminal is the window where you type commands; the program running inside it is the <strong>shell</strong>. On Ubuntu that's usually <code>bash</code>, on macOS <code>zsh</code>. Every command follows the same pattern:") +
         CODE("komut  -seçenekler  argümanlar\nls     -lh          data/16s/reads/") +
+        P("İlk komut olarak <code>echo</code>'yu dene: kendisine verilen metni ekrana yazar. Basit görünür ama ileride bir dosyaya satır eklemek ya da bir betiğin ne yaptığını ekrana yazdırmak için sürekli kullanacaksın.",
+          "Try <code>echo</code> as your first command: it prints the text you give it. It looks trivial, but later you'll use it all the time to add a line to a file or to print what a script is doing.") +
+        CODE('echo "Merhaba terminal"\necho "Bugün $(date +%F)"      # $( ) içindeki komutun çıktısı metne yerleşir', 'echo "Hello terminal"\necho "Today is $(date +%F)"   # the output of the command inside $( ) goes into the text') +
         UL([("<strong>Seçenekler</strong> davranışı değiştirir: <code>-l</code> uzun liste, <code>-h</code> okunabilir boyut. Tek tire tek harf, çift tire uzun ad: <code>--help</code>.", "<strong>Options</strong> change behaviour: <code>-l</code> long listing, <code>-h</code> human-readable sizes. Single dash for one letter, double dash for long names: <code>--help</code>."),
             ("<strong>Yardım</strong> her zaman yanında: <code>ls --help</code>, <code>man ls</code> (çıkmak için <kbd>q</kbd>). Uzun bir komutu anlamak için <a href='https://explainshell.com' target='_blank'>explainshell.com</a>.", "<strong>Help</strong> is always there: <code>ls --help</code>, <code>man ls</code> (press <kbd>q</kbd> to quit). To decode a long command: <a href='https://explainshell.com' target='_blank'>explainshell.com</a>."),
             ("Linux <strong>büyük/küçük harfe duyarlıdır</strong>: <code>Data</code> ile <code>data</code> farklı klasörlerdir. Dosya adlarında boşluk ve Türkçe karakter kullanma; <code>alt_cizgi</code> kullan.", "Linux is <strong>case-sensitive</strong>: <code>Data</code> and <code>data</code> are different folders. Avoid spaces and non-ASCII letters in file names; use <code>under_scores</code>.")]) +
@@ -138,6 +145,9 @@ L1 = LEVEL(1, "level-1", "Terminal temelleri", "Terminal basics",
             ("rm dosya.txt", "Sil (çöp kutusu yok!)", "Delete (there is no trash!)"),
             ("rm -r klasor/", "Klasörü içeriğiyle sil", "Delete a folder and its contents"),
             ("tree -L 2", "Dizin ağacını 2 seviye göster", "Show the directory tree 2 levels deep")]) +
+        P("Alıştırma klasöründe dene. Her komuttan sonra <code>pwd</code> ile nerede olduğuna bak:", "Try it in the exercise folder. After each command, check where you are with <code>pwd</code>:") +
+        CODE("cd ~/projects/starterpack-data\npwd                      # /home/kullanici/projects/starterpack-data\nls                       # data  envs  workflows\ncd data/16s\nls -lh                   # dosyalar, boyutlarıyla\ncd ..                    # bir üst klasöre: data\ncd ~/projects/starterpack-data   # mutlak yolla geri dön\nmkdir -p deneme\ncp data/16s/metadata.tsv deneme/\nls deneme\nrm -r deneme             # alıştırma klasörünü sil",
+             "cd ~/projects/starterpack-data\npwd                      # /home/user/projects/starterpack-data\nls                       # data  envs  workflows\ncd data/16s\nls -lh                   # files, with sizes\ncd ..                    # up one level: data\ncd ~/projects/starterpack-data   # go back with an absolute path\nmkdir -p practice\ncp data/16s/metadata.tsv practice/\nls practice\nrm -r practice           # delete the practice folder") +
         NOTE("<code>rm</code> geri alınamaz. Özellikle <code>rm -r</code> ve <code>*</code> birlikteyse komutu çalıştırmadan önce aynı deseni <code>ls</code> ile dene: <code>ls data/*.tmp</code> → doğruysa <code>rm data/*.tmp</code>. Ham veriyi (<code>raw/</code>) asla değiştirme; kopyası üzerinde çalış.",
              "<code>rm</code> cannot be undone. Especially with <code>rm -r</code> and <code>*</code>, try the same pattern with <code>ls</code> first: <code>ls data/*.tmp</code> → if right, <code>rm data/*.tmp</code>. Never modify raw data (<code>raw/</code>); work on a copy.", "🚫", "warn") +
         H4("Joker karakterler", "Wildcards") +
@@ -164,6 +174,19 @@ L1 = LEVEL(1, "level-1", "Terminal temelleri", "Terminal basics",
         CODE("@M05412:118:000000000-LBX7K:1:1101:16992:8623 1:N:0:1   # 1: okuma kimliği / read ID\nGGTGTGATAAGCAAACCACCCTACTGGCACGAAG...                       # 2: dizi / sequence\n+                                                           # 3: ayırıcı / separator\nFFFFFFF:FFF:FFFFFFFFFFF,FFFFF,FFFF...                       # 4: kalite / quality (Phred+33)") +
         NOTE("Sekanslama dosyaları neredeyse her zaman <code>.fastq.gz</code> olarak sıkıştırılmış gelir. <strong>Açma!</strong> Boyutu 4–5 kat büyütür. <code>zcat</code>, <code>zless</code>, <code>zgrep</code> ile sıkıştırılmış hâlde çalış; araçların çoğu da <code>.gz</code>'yi doğrudan okur.",
              "Sequencing files almost always arrive compressed as <code>.fastq.gz</code>. <strong>Don't unpack them!</strong> It makes them 4–5× bigger. Use <code>zcat</code>, <code>zless</code>, <code>zgrep</code>; most tools read <code>.gz</code> directly too.", "📦")
+    ),
+    LESSON("l1-grep", "Dosyada metin aramak: grep'e ilk bakış", "Searching inside files: a first look at grep",
+        P("<code>grep</code>, bir dosyada aradığın metni içeren satırları gösterir. Büyük bir tabloyu açmadan içinde bir örneği ya da bir taksonu bulmanın en hızlı yolu budur. Metin işleme kursunda daha ayrıntılı kullanacaksın; şimdilik bu seçenekler yeterli:",
+          "<code>grep</code> shows the lines of a file that contain the text you're looking for. It's the quickest way to find a sample or a taxon in a big table without opening it. You'll use it in more depth in the Text processing course; for now these options are enough:") +
+        CT([("grep Treatment metadata.tsv", "Treatment içeren satırları göster", "Show lines containing Treatment"),
+            ("grep -c Treatment metadata.tsv", "Bu satırların sayısını ver (count)", "Give the number of such lines (count)"),
+            ("grep -i treatment metadata.tsv", "Büyük/küçük harfi önemseme", "Ignore upper/lower case"),
+            ("grep -v Treatment metadata.tsv", "Treatment İÇERMEYEN satırlar", "Lines that do NOT contain Treatment"),
+            ("grep -w Bacteroides taxonomy.tsv", "Yalnızca tam kelime eşleşmesi: Bacteroidales'i saymaz", "Whole-word matches only: doesn't count Bacteroidales"),
+            ("grep -n S04 metadata.tsv", "Satır numarasıyla birlikte", "With line numbers"),
+            ("zgrep S04 dosya.gz", "Sıkıştırılmış dosyada ara", "Search a compressed file")]) +
+        CODE("cd ~/projects/starterpack-data\ngrep S04 data/16s/metadata.tsv\ngrep -c Bacteroid data/16s/taxonomy.tsv      # Bacteroidota, Bacteroidales... hepsi sayılır\ngrep -cw Bacteroides data/16s/taxonomy.tsv   # yalnızca tam olarak Bacteroides",
+             "cd ~/projects/starterpack-data\ngrep S04 data/16s/metadata.tsv\ngrep -c Bacteroid data/16s/taxonomy.tsv      # Bacteroidota, Bacteroidales... all counted\ngrep -cw Bacteroides data/16s/taxonomy.tsv   # only exactly Bacteroides")
     ),
     LESSON("l1-pipes", "Borular ve yönlendirme", "Pipes and redirection",
         P("Küçük komutları art arda bağlayarak çoğu işi tek satırda yapabilirsin. <code>|</code> (boru) bir komutun çıktısını diğerine girdi olarak verir; <code>&gt;</code> çıktıyı dosyaya yazar.",
@@ -272,7 +295,9 @@ L2 = LEVEL(2, "level-2", "Metin işleme, betikler ve Git", "Text processing, scr
             ("sort -k2,2nr", "2. sütuna göre, sayısal, büyükten küçüğe", "By column 2, numeric, descending"),
             ("sort -u", "Sırala ve tekrarları at", "Sort and drop duplicates"),
             ("uniq -c", "Ardışık tekrarları say (önce sort!)", "Count consecutive duplicates (sort first!)"),
-            ("column -t -s $'\\t' tablo.tsv", "Sekmeli tabloyu hizalı göster", "Pretty-print a tab-separated table")]) +
+            ("column -t -s $'\\t' tablo.tsv", "Sekmeli tabloyu hizalı göster", "Pretty-print a tab-separated table"),
+            ("tr '\\t' '\\n'", "Karakter değiştir: burada her sekmeyi satır sonuna çevirir, başlık satırını alt alta yazmak için kullanışlı", "Translate characters: here every tab becomes a line break, handy for listing a header vertically"),
+            ("cat -n dosya", "Dosyayı satır numaralarıyla göster", "Show a file with line numbers")]) +
         P("Örnek: metadata'da her grupta kaç örnek var?", "Example: how many samples per group in the metadata?") +
         CODE("tail -n +2 data/16s/metadata.tsv | cut -f 2 | sort | uniq -c")
     ),

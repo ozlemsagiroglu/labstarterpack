@@ -43,7 +43,12 @@ ANS = {
     "l7_host_m02":       ("num", 2, [18.40]),
     "l7_top_species_m03":("text", ["Segatella copri", "Segatella_copri", "s__Segatella_copri", "Prevotella copri"]),
     "l7_akk_m04":        ("num", 0, [90731]),
-    "g_lsfiles":         ("num", 0, [20]),
+    "g_status":          ("text", ["M"]),
+    "p_age":             ("num", 0, [4]),
+    "p_filter":          ("num", 0, [2]),
+    "r_bmi":             ("num", 2, [26.95]),
+    "g_ignore":          ("num", 0, [18]),
+    "g_merge":           ("num", 0, [3]),
     "h_module":          ("text", ["1.21", "apps/samtools/1.21", "samtools/1.21"]),
 }
 

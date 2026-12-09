@@ -44,10 +44,10 @@ def _code_one(text, cls=""):
     body = "\n".join(out).replace("{{REPO}}", '<span data-repo></span>').replace("{{DATA_ZIP}}", '<span data-zip>{{DATA_ZIP}}</span>')
     return f'<div class="code{(" " + cls) if cls else ""}"><pre>{body}</pre></div>'
 
-def CODE(text):
-    """Kod bloğu. Türkçe yorum/ad içeriyorsa İngilizce modda çevrilmiş sürüm gösterilir."""
+def CODE(text, en=None):
+    """Kod bloğu. en verilirse İngilizce modda o gösterilir; verilmezse çeviri tablosu kullanılır."""
     text = text.strip("\n")
-    en = tr2en(text)
+    en = en.strip("\n") if en is not None else tr2en(text)
     if en == text:
         return _code_one(text)
     return _code_one(text, "tr") + _code_one(en, "en")
@@ -112,7 +112,12 @@ NEEDS = {
     "l7_min_depth":("Python ve pandas", "Python and pandas"),
     "l7_top_genus_treat": ("Python ve pandas", "Python and pandas"),
     "l6_bray":     ("R ve vegan paketi", "R and the vegan package"),
-    "g_lsfiles":   ("git", "git"),
+    "p_age":       ("Python", "Python"),
+    "p_filter":    ("Python ve pandas", "Python and pandas"),
+    "r_bmi":       ("R", "R"),
+    "g_status":    ("git", "git"),
+    "g_ignore":    ("git", "git"),
+    "g_merge":     ("git", "git"),
 }
 DEFAULT_NEED = ("yalnızca terminal", "a terminal only")
 
