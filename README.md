@@ -44,6 +44,7 @@ Progress is stored in the browser's local storage and is therefore specific to o
 | Path | Contents |
 |---|---|
 | `index.html` | The course page (generated; do not edit directly) |
+| `arikan-lab-starter-pack.html` | Redirect from the address of the first version to `index.html` |
 | `starterpack-data.zip` | Exercise data package (generated from `data/`, `workflows/` and `envs/`) |
 | `data/` | Synthetic exercise data |
 | `workflows/` | A small Nextflow pipeline and an example configuration |
