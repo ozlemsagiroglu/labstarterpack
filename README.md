@@ -68,4 +68,6 @@ If `gen_data.py` is modified, the exercise answers in `build.py` must be updated
 
 The data in this repository are synthetic. Outputs shown in the terminal replays are illustrative and were not taken from a single actual run. Queue names, limits and quotas on TRUBA are subject to change; refer to https://docs.truba.gov.tr for current information.
 
+The lab's GitHub organisation is https://github.com/arikanlab.
+
 The first version of this material was written by Umur Aslan.
