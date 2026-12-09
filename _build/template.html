@@ -305,6 +305,8 @@ footer .wrap{display:flex; gap:24px; flex-wrap:wrap; justify-content:space-betwe
   </button>
   <div class="menu" id="menu">
     <small><span class="tr">İlerlemen bu tarayıcıda saklanır. Başka bilgisayara geçerken dışa aktar.</span><span class="en">Progress is stored in this browser. Export it before switching computers.</span></small>
+    <div style="padding:4px 12px 8px"><label for="nameIn" style="display:block;font:600 12px var(--sans);color:var(--faint);margin-bottom:6px"><span class="tr">Raporda ve dışa aktarılan dosyada görünecek adın</span><span class="en">Your name, as shown in the report and the exported file</span></label>
+      <input class="pill-input" id="nameIn" autocomplete="name" style="height:40px;font-size:14px;padding:0 16px"></div>
     <button id="mReport">📋 <span class="tr">Mentor raporunu kopyala</span><span class="en">Copy mentor report</span></button>
     <button id="mExport">⬇️ <span class="tr">İlerlemeyi dışa aktar (.json)</span><span class="en">Export progress (.json)</span></button>
     <label>⬆️ <span class="tr">İlerlemeyi içe aktar</span><span class="en">Import progress</span><input type="file" id="mImport" accept=".json,application/json" hidden></label>
@@ -322,10 +324,6 @@ footer .wrap{display:flex; gap:24px; flex-wrap:wrap; justify-content:space-betwe
       <span class="tr">Terminalden 16S ve shotgun metagenomiğe kadar 12 bağımsız kurs. Hepsini bitirmen gerekmiyor: ne yapacağını seç, sana gereken kurslardan başla. Her kursta okuma, kendi terminalinde çözeceğin alıştırmalar, ağır analizler için adım adım terminal tekrarları ve kısa sınavlar var. İlerlemen otomatik kaydedilir.</span>
       <span class="en">12 independent courses, from the terminal to 16S and shotgun metagenomics. You don't need to finish them all: pick what you'll be doing and start with the courses you need. Each course has reading, exercises you solve in your own terminal, step-by-step terminal replays for heavy analyses, and short quizzes. Your progress is saved automatically.</span>
     </p>
-    <div class="field">
-      <label for="nameIn"><span class="tr">Adın</span><span class="en">Your name</span></label>
-      <input class="pill-input" id="nameIn" autocomplete="name">
-    </div>
     <div class="hero-actions">
       <a class="btn" id="startBtn" href="#roadmap"><span class="tr">Kursları gör</span><span class="en">Browse courses</span></a>
       <a class="btn ghost" href="{{REPO_PAGE}}" target="_blank" rel="noopener">GitHub</a>
@@ -570,15 +568,16 @@ function fmtOut(s){ return esc(s).replace(/\[\[(.+?)\]\]/g,'<span class="hl">$1<
 function initReplays(){
   $$('.replay').forEach(rp => {
     const id = rp.id;
+    const clean = el => el ? el.textContent.replace(/^\n/,'').replace(/\s+$/,'') : '';
     const steps = $$('.step', rp).map(st => ({
-      cmd: st.dataset.cmd || '', prompt: st.dataset.prompt || '$',
-      out: ($('pre', st) ? $('pre', st).textContent.replace(/^\n/,'').replace(/\s+$/,'') : ''),
-      tr: ($('.tr', st)||{}).innerHTML || '', en: ($('.en', st)||{}).innerHTML || ''
+      cmd: st.dataset.cmd || '', cmdEn: st.dataset.cmdEn || st.dataset.cmd || '', prompt: st.dataset.prompt || '$',
+      out: clean($('pre.o-tr', st)), outEn: clean($('pre.o-en', st)),
+      tr: ($('div.tr', st)||{}).innerHTML || '', en: ($('div.en', st)||{}).innerHTML || ''
     }));
     const src = $('.rp-src', rp);
-    const title = rp.dataset.term || 'bash';
+    const title = () => (lang()==='en' ? rp.dataset.termEn : rp.dataset.term) || 'bash';
     const ui = document.createElement('div');
-    ui.innerHTML = `<div class="term"><div class="bar"><i></i><i></i><i></i><span>${esc(title)}</span></div><div class="screen"></div></div>
+    ui.innerHTML = `<div class="term"><div class="bar"><i></i><i></i><i></i><span class="ttl"></span></div><div class="screen"></div></div>
       <div class="rp-note"></div>
       <div class="rp-ctrl"><span class="count"></span>
         <button class="linkbtn rp-reset"><span class="tr">Baştan</span><span class="en">Restart</span></button>
@@ -588,10 +587,12 @@ function initReplays(){
     let k = 0;
     const render = () => {
       screen.innerHTML = '';
+      $('.ttl', ui).textContent = title();
+      const en = lang()==='en';
       for(let i=0;i<k;i++){
-        const s = steps[i];
-        if(s.cmd) screen.insertAdjacentHTML('beforeend', `<div class="cmdl ${i===k-1?'fresh':''}"><span class="p">${esc(s.prompt)} </span>${esc(s.cmd)}</div>`);
-        if(s.out) screen.insertAdjacentHTML('beforeend', `<div class="o ${i===k-1?'fresh':''}">${fmtOut(s.out)}</div>`);
+        const s = steps[i], c = en ? s.cmdEn : s.cmd, o = en ? s.outEn : s.out;
+        if(c) screen.insertAdjacentHTML('beforeend', `<div class="cmdl ${i===k-1?'fresh':''}"><span class="p">${esc(s.prompt)} </span>${esc(c)}</div>`);
+        if(o) screen.insertAdjacentHTML('beforeend', `<div class="o ${i===k-1?'fresh':''}">${fmtOut(o)}</div>`);
       }
       screen.scrollTop = screen.scrollHeight;
       const cur = steps[k-1];
@@ -746,7 +747,7 @@ addEventListener('scroll', () => { const y = scrollY; $('#topbar').classList.tog
 
 /* ---------- menü: rapor, dışa/içe aktarma ---------- */
 $('#ringBtn').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('open'); };
-document.addEventListener('click', e => { if(!e.target.closest('#menu')) $('#menu').classList.remove('open'); });
+document.addEventListener('click', e => { if(!e.target.closest('#menu') && !e.target.closest('#ringBtn')) $('#menu').classList.remove('open'); });
 $('#mExport').onclick = () => {
   const s = load(); s.exported = new Date().toISOString();
   const blob = new Blob([JSON.stringify(s, null, 2)], {type:'application/json'});

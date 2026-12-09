@@ -55,9 +55,9 @@ L0 = LEVEL(0, "level-0", "Başlangıç: bilgisayarını hazırla", "Getting star
           "Then open the repo's <code>index.html</code> in your browser: in WSL <code>explorer.exe index.html</code>, on macOS <code>open index.html</code>, on Linux <code>xdg-open index.html</code>. Progress is stored in that browser. When switching machines, <strong>export</strong> from the ring at the top right.") +
         P("Starter pack güncellendiğinde yeni hâlini almak için repo klasöründe <code>git pull</code> yeterli.", "When the starter pack is updated, run <code>git pull</code> in the repo folder to get the new version.")
     ),
-    LESSON("l0-ssh", "SSH anahtarı: GitHub ve sunucular için", "SSH keys: for GitHub and servers",
-        P("Kendi kodunu GitHub'a <strong>göndermek</strong> (push), uzak sunuculara (ör. TRUBA) bağlanmak için bir <strong>SSH anahtarına</strong> ihtiyacın olacak. Şifre yazmaktan hem daha güvenli hem daha pratik.",
-          "To <strong>push</strong> your own code to GitHub and to connect to remote servers (e.g. TRUBA) you'll need an <strong>SSH key</strong>. It's both safer and handier than typing passwords.") +
+    LESSON("l0-ssh", "GitHub için SSH anahtarı (isteğe bağlı)", "An SSH key for GitHub (optional)",
+        P("Bu repoyu klonlamak için anahtar gerekmez. Kendi kodunu GitHub'a <strong>göndermek</strong> (push) istediğinde ise GitHub her seferinde kim olduğunu sorar; bunun en pratik yolu bir SSH anahtarı. Git kursuna geçmeden önce yapman yeterli.",
+          "You don't need a key to clone this repo. When you want to <strong>push</strong> your own code to GitHub, though, GitHub needs to know who you are, and an SSH key is the most practical way. Doing it before the Git course is enough.") +
         H4("1. Anahtar çifti oluştur", "1. Create a key pair") +
         CODE('ssh-keygen -t ed25519 -C "adin.soyadin@ornek.edu.tr"\n# Enter\'a basarak varsayılan konumu kabul et, sonra bir parola belirle') +
         P("Bu iki dosya oluşturur: <code>~/.ssh/id_ed25519</code> (<strong>gizli</strong> anahtar, kimseyle paylaşma) ve <code>~/.ssh/id_ed25519.pub</code> (açık anahtar, paylaşılabilir).",
@@ -69,8 +69,8 @@ L0 = LEVEL(0, "level-0", "Başlangıç: bilgisayarını hazırla", "Getting star
         CODE("ssh -T git@github.com\n# \"Hi kullanici! You've successfully authenticated...\" görmelisin") +
         P("Labın ortak kodları <a href='https://github.com/arikanlab' target='_blank'>arikanlab</a> organizasyonunda. Erişim için GitHub kullanıcı adını lab sorumlusuna ilet.",
           "Shared lab code lives in the <a href='https://github.com/arikanlab' target='_blank'>arikanlab</a> organisation. Send your GitHub username to the lab admin for access.") +
-        NOTE("Uzak bir sunucuya bağlanmak da aynı mantık: <code>ssh kullanici@sunucu_adresi</code>. Bağlantı her seferinde şifre soruyorsa açık anahtarını sunucuya bir kez <code>ssh-copy-id kullanici@sunucu_adresi</code> ile ekle. (TRUBA'nın kendine özgü adımları HPC kursunda.)",
-             "Connecting to a remote server works the same way: <code>ssh user@server_address</code>. If it asks for a password every time, add your public key once with <code>ssh-copy-id user@server_address</code>. (TRUBA's own steps are in the HPC course.)", "🖥️")
+        NOTE("TRUBA'ya bağlanmak farklı işliyor (OpenVPN ve TRUBA hesabının şifresi); HPC kursundaki bağlantı dersine bak.",
+             "Connecting to TRUBA works differently (OpenVPN and your TRUBA account password); see the connection lesson in the HPC course.", "ℹ️")
     ),
     EX("l0_secret", "İlk dosyan", "Your first file",
        "Repoyu klonladıktan sonra <code>data/README_FIRST.txt</code> dosyasını terminalde ekrana yazdır. İçindeki <strong>gizli kelime</strong> ne?",
@@ -305,7 +305,7 @@ L2 = LEVEL(2, "level-2", "Metin işleme, betikler ve Git", "Text processing, scr
     LESSON("l2-long", "Uzun süren işler: tmux ve nohup", "Long-running jobs: tmux and nohup",
         P("SSH bağlantın koparsa o oturumda çalışan komut da ölür. Saatler süren bir işi korumak için iki yol:",
           "If your SSH connection drops, commands running in that session die with it. Two ways to protect a job that takes hours:") +
-        CT([("tmux new -s analiz", "Yeni, adı 'analiz' olan oturum başlat", "Start a new session named 'analiz'"),
+        CT([("tmux new -s analiz", "Yeni, adı 'analiz' olan oturum başlat", "Start a new session named 'analysis'"),
             ("Ctrl+B, sonra D", "Oturumdan ayrıl (iş çalışmaya devam eder)", "Detach (the job keeps running)"),
             ("tmux ls", "Açık oturumları listele", "List sessions"),
             ("tmux attach -t analiz", "Oturuma geri dön", "Re-attach to the session"),

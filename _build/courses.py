@@ -108,6 +108,27 @@ S16_PITFALLS = LESSON("s-pitfalls", "Ön işlemede dikkat edilecekler", "Things 
         ("Seyreltme derinliği", "Derinlik en düşük örneğe göre seçilirse tek bir zayıf örnek tüm veriyi o seviyeye indirir. Seyreltme eğrilerine bakıp bir eşik belirlemek ve dışarıda kalan örnekleri raporlamak bir seçenek.", "If depth is set by the smallest sample, one weak sample pulls all data down to its level. One option is to choose a threshold from the rarefaction curves and report the samples left out."),
         ("Diferansiyel bolluk", "Yöntemler (MaAsLin, ANCOM-BC2, ALDEx2) farklı sonuçlar verebilir. Önemli bulguları ikinci bir yöntemle kontrol etmek güveni artırır.", "Methods (MaAsLin, ANCOM-BC2, ALDEx2) can disagree. Checking key findings with a second method adds confidence.")]))
 
+HPC_CONNECT = LESSON("h-connect", "TRUBA'ya bağlanmak: OpenVPN, SSH ve Open OnDemand", "Connecting to TRUBA: OpenVPN, SSH and Open OnDemand",
+    P("TRUBA'ya iki yoldan bağlanılır: terminalden <strong>SSH</strong> ile ya da tarayıcıdan <strong>Open OnDemand</strong> ile. İkisi için de önce TRUBA'nın <strong>OpenVPN</strong> bağlantısını açman gerekir; VPN kapalıyken sunucular görünmez. Sunucu adresleri ve VPN ayar dosyası TRUBA belgelerindeki ARF bağlantı bilgileri sayfasında; adresler değişebildiği için buraya yazmıyoruz.",
+      "There are two ways into TRUBA: <strong>SSH</strong> from a terminal, or <strong>Open OnDemand</strong> in a browser. Both require TRUBA's <strong>OpenVPN</strong> connection first; with the VPN off the servers aren't reachable. Server addresses and the VPN configuration are on the ARF connection page of the TRUBA docs; we don't copy them here because they can change.") +
+    H4("1. OpenVPN", "1. OpenVPN") +
+    P("İşletim sistemine uygun OpenVPN istemcisini kur ve TRUBA'nın verdiği ayar dosyasıyla bağlan. Kurulum adımları <a href='https://docs.truba.gov.tr' target='_blank'>docs.truba.gov.tr</a> üzerinde Windows, macOS ve Linux için ayrı ayrı anlatılıyor. Bağlanırken TRUBA kullanıcı adın ve şifren istenir.",
+      "Install the OpenVPN client for your operating system and connect with the configuration file TRUBA provides. The steps for Windows, macOS and Linux are on <a href='https://docs.truba.gov.tr' target='_blank'>docs.truba.gov.tr</a>. You'll be asked for your TRUBA username and password.") +
+    H4("2a. SSH ile terminal", "2a. Terminal over SSH") +
+    CODE("ssh kullanici_adi@ARF_ARAYUZ_SUNUCUSU      # adres TRUBA belgelerinde\n# şifre sorulur; giriş yapınca ev dizinindesin\ncd /arf/scratch/$USER") +
+    UL([("WSL, macOS ve Linux terminalinde <code>ssh</code> hazır gelir. Windows'ta WSL kullanmıyorsan PuTTY de olur; TRUBA belgelerinde anlatılıyor.", "<code>ssh</code> comes with WSL, macOS and Linux terminals. On Windows without WSL, PuTTY also works; it's covered in the TRUBA docs."),
+        ("Bağlandığın arayüz sunucuları herkesin ortak kapısı: dosya düzenleme, iş gönderme ve küçük kontroller için. Derleme ya da ağır iş için <code>debug</code> kuyruğundan <code>srun</code> ile etkileşimli kaynak iste.", "The interface servers you land on are everyone's shared door: for editing files, submitting jobs and small checks. For compiling or heavy work, request an interactive allocation with <code>srun</code> from the <code>debug</code> partition."),
+        ("Dosya taşımak için <code>rsync</code> ya da <code>scp</code> aynı adresle çalışır (VPN açıkken): <code>rsync -avP veri/ kullanici_adi@ARF_ARAYUZ_SUNUCUSU:/arf/scratch/kullanici_adi/</code>", "To move files, <code>rsync</code> or <code>scp</code> work with the same address (with the VPN on): <code>rsync -avP data/ username@ARF_UI_SERVER:/arf/scratch/username/</code>")]) +
+    H4("2b. Open OnDemand ile tarayıcıdan", "2b. Open OnDemand in the browser") +
+    P("Open OnDemand, TRUBA'nın web arayüzü. VPN açıkken tarayıcından girersin; kullanıcı adı ve şifre SSH'takiyle aynı. Sunduklarından en çok kullanılanlar:",
+      "Open OnDemand is TRUBA's web interface. With the VPN on you log in from your browser using the same username and password as SSH. The features used most:") +
+    UL([("<strong>Dosya yöneticisi:</strong> scratch ve ev dizininde dosyalara göz atmak, küçük dosyaları yükleyip indirmek. Büyük veri için yine <code>rsync</code> daha güvenilir.", "<strong>File manager:</strong> browse scratch and home, upload and download small files. For large data <code>rsync</code> is still more reliable."),
+        ("<strong>Terminal (shell):</strong> tarayıcı içinde bir SSH oturumu; kendi bilgisayarında terminal kuramıyorsan işe yarar.", "<strong>Terminal (shell):</strong> an SSH session inside the browser; handy if you can't set up a terminal on your computer."),
+        ("<strong>Etkileşimli uygulamalar:</strong> Linux masaüstü, Jupyter ve RStudio gibi oturumlar. Bunlar bir hesaplama düğümünde kaynak ayırır ve kotandan düşer; işin bitince oturumu kapat.", "<strong>Interactive apps:</strong> sessions such as a Linux desktop, Jupyter and RStudio. They reserve resources on a compute node and count against your quota; close the session when you're done."),
+        ("<strong>İşler:</strong> kuyruktaki ve biten işlerini görmek.", "<strong>Jobs:</strong> see your queued and finished jobs.")]) +
+    NOTE("Open OnDemand işleri kolaylaştırır ama TRUBA'nın kendisi de belgelerinde temel Linux bilgisinin şart olduğunu vurguluyor. Terminal kursunu bitirmeden yalnızca web arayüzüne dayanma.",
+         "Open OnDemand makes things easier, but TRUBA's own docs stress that basic Linux knowledge is still required. Don't rely only on the web interface before finishing the Terminal course.", "🌐"))
+
 HPC_MODULES = LESSON("h-modules", "TRUBA'da yazılım: önce modüllere bak", "Software on TRUBA: check the modules first",
     P("Bir aracı kendin kurmadan önce kümede hazır kurulu olup olmadığına bak. Kümelerde yazılımlar <strong>modül</strong> olarak sunulur; modülü yüklemek, aracı o oturum için kullanılabilir hâle getirir. Modül adları kümeden kümeye değişir; TRUBA'da <code>apps/ARAÇ/SÜRÜM</code> biçimindeki adlar yaygın. Örneğin Nextflow'un ihtiyaç duyduğu Java için <code>module load apps/java/17</code>.",
       "Before installing a tool yourself, check whether the cluster already has it. Clusters offer software as <strong>modules</strong>; loading one makes the tool available for that session. Module names vary between clusters; on TRUBA names like <code>apps/TOOL/VERSION</code> are common, e.g. <code>module load apps/java/17</code> for the Java that Nextflow needs.") +
@@ -213,13 +234,13 @@ CATS = [("found", "Temeller", "Foundations"), ("infra", "Ortam ve altyapı", "En
 
 COURSES = [
  COURSE("course-setup", "💻", "found", "Kurulum: bilgisayarını hazırla", "Setup: prepare your machine",
-   "WSL/macOS, bu repoyu klonlamak, SSH anahtarı.", "WSL/macOS, cloning this repo, SSH keys.",
-   "Çalışan bir Linux terminali, bu reponun bir kopyası ve GitHub/sunucular için bir SSH anahtarı.",
-   "A working Linux terminal, a copy of this repo, and an SSH key for GitHub and servers.",
+   "WSL/macOS, bu repoyu klonlamak, GitHub için SSH anahtarı.", "WSL/macOS, cloning this repo, an SSH key for GitHub.",
+   "Çalışan bir Linux terminali ve bu reponun bir kopyası.",
+   "A working Linux terminal and a copy of this repo.",
    "1–2 saat", "1–2 hours", 1,
    [("Bilgisayarında bir Linux terminali açabileceksin.", "Open a Linux terminal on your machine."),
     ("Bu repoyu klonlayıp sayfayı yerelden açacaksın.", "Clone this repo and open the page locally."),
-    ("SSH anahtarı oluşturup GitHub'a ekleyeceksin.", "Create an SSH key and add it to GitHub.")],
+    ("İstersen GitHub için bir SSH anahtarı oluşturacaksın.", "Optionally create an SSH key for GitHub.")],
    take("l0-why", "l0-setup", "l0-clone", "l0-ssh", "l0_secret", "q0")),
  COURSE("course-terminal", "⌨️", "found", "Terminal temelleri", "Terminal basics",
    "Gezinme, dosyalara bakma, borular ve yönlendirme.", "Navigation, viewing files, pipes and redirection.",
@@ -277,7 +298,7 @@ COURSES = [
     ("Slurm betiği yazıp gönderecek, izleyecek, iptal edeceksin.", "Write, submit, monitor and cancel a Slurm job."),
     ("Çok sayıda küçük işi tek düğümde paketleyeceksin.", "Pack many small tasks into one node."),
     ("Çöken bir işin nedenini log'dan bulacaksın.", "Diagnose a crashed job from its log.")],
-   take("l4-concepts", "l4-slurm", "l4-arrays", "l4-truba") + [HPC_MODULES, HPC_MOD_EX, HPC_PACK] + take("r4_truba", "l4_array", "l4_pending_ayse", "l4_exit") +
+   take("l4-concepts", "l4-truba") + [HPC_CONNECT] + take("l4-slurm", "l4-arrays") + [HPC_MODULES, HPC_MOD_EX, HPC_PACK] + take("r4_truba", "l4_array", "l4_pending_ayse", "l4_exit") +
    [QZ("qh", "HPC sınavı", "HPC quiz", [("q4", 0), ("q4", 1), ("q4", 2), ("q4", 3), "module", "pack"])],
    prereq=[("course-text", "Metin işleme", "Text processing"), ("course-conda", "conda", "conda")]),
  COURSE("course-nextflow", "🔀", "infra", "Nextflow ve nf-core", "Nextflow and nf-core",

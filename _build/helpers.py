@@ -1,6 +1,7 @@
 """HTML üretici yardımcıları / HTML builder helpers for the starter pack."""
 import html as _h
 import re
+from i18n_code import tr2en
 
 def esc(s):
     return _h.escape(s, quote=False)
@@ -27,28 +28,36 @@ def OL(items):
     en = "".join(f"<li>{b}</li>" for a, b in items)
     return f'<ol class="tr">{tr}</ol><ol class="en">{en}</ol>'
 
-def CODE(text):
-    text = text.strip("\n")
+def _code_one(text, cls=""):
     out = []
     for line in text.split("\n"):
         e = esc(line)
         if line.lstrip().startswith("#") and not line.lstrip().startswith("#!") and not line.lstrip().startswith("#SBATCH"):
             e = f'<span class="c">{e}</span>'
+        elif line.lstrip().startswith("//"):
+            e = f'<span class="c">{e}</span>'
         else:
-            # satır sonu yorumları / trailing comments "  # ..."
-            m = re.match(r"^(.*?\S)(\s{2,}#\s.*)$", line)
+            m = re.match(r"^(.*?\S)(\s{2,}(?:#|//)\s.*)$", line)
             if m and "'" not in m.group(2) and '"' not in m.group(2):
                 e = esc(m.group(1)) + f'<span class="c">{esc(m.group(2))}</span>'
         out.append(e)
     body = "\n".join(out).replace("{{REPO}}", '<span data-repo></span>')
-    return f'<div class="code"><pre>{body}</pre></div>'
+    return f'<div class="code{(" " + cls) if cls else ""}"><pre>{body}</pre></div>'
+
+def CODE(text):
+    """Kod bloğu. Türkçe yorum/ad içeriyorsa İngilizce modda çevrilmiş sürüm gösterilir."""
+    text = text.strip("\n")
+    en = tr2en(text)
+    if en == text:
+        return _code_one(text)
+    return _code_one(text, "tr") + _code_one(en, "en")
 
 def TBL(head_tr, head_en, rows):
     """rows: [(cmd, tr, en)]"""
     h_tr = "".join(f"<th>{x}</th>" for x in head_tr)
     h_en = "".join(f"<th>{x}</th>" for x in head_en)
     r_tr = "".join(f"<tr><td>{esc(c)}</td><td>{a}</td></tr>" for c, a, b in rows)
-    r_en = "".join(f"<tr><td>{esc(c)}</td><td>{b}</td></tr>" for c, a, b in rows)
+    r_en = "".join(f"<tr><td>{esc(tr2en(c))}</td><td>{b}</td></tr>" for c, a, b in rows)
     return (f'<div class="tbl tr"><table><thead><tr>{h_tr}</tr></thead><tbody>{r_tr}</tbody></table></div>'
             f'<div class="tbl en"><table><thead><tr>{h_en}</tr></thead><tbody>{r_en}</tbody></table></div>')
 
@@ -117,12 +126,13 @@ def QUIZ(id_, title_tr, title_en, qs):
 def REPLAY(id_, title_tr, title_en, intro_tr, intro_en, steps, term="bash", where="read", alt=None):
     """steps: [(cmd, output, note_tr, note_en)] veya (cmd, output, note_tr, note_en, prompt)
     Çıktıda [[...]] işaretli yerler vurgulanır."""
-    s = f'<div class="replay" id="{id_}" data-term="{esc(term)}"><div class="bhead"><span class="badge b-rp">{T("Terminal tekrarı", "Terminal replay")}</span><span class="badge where">{T("çalıştırma yok · örnek çıktı", "nothing to run · example output")}</span><span class="state"></span><h4>{T(title_tr, title_en)}</h4></div>'
+    s = f'<div class="replay" id="{id_}" data-term="{_h.escape(term, quote=True)}" data-term-en="{_h.escape(tr2en(term), quote=True)}"><div class="bhead"><span class="badge b-rp">{T("Terminal tekrarı", "Terminal replay")}</span><span class="badge where">{T("çalıştırma yok · örnek çıktı", "nothing to run · example output")}</span><span class="state"></span><h4>{T(title_tr, title_en)}</h4></div>'
     s += f'<p class="q" style="color:var(--dim);margin:0 0 12px">{T(intro_tr, intro_en)}</p><div class="rp-src">'
     for st in steps:
         cmd, out, ntr, nen = st[:4]
         prompt = st[4] if len(st) > 4 else "$"
-        s += f'<div class="step" data-cmd="{_h.escape(cmd, quote=True)}" data-prompt="{_h.escape(prompt, quote=True)}"><pre>{esc(out)}</pre><div class="tr">{ntr}</div><div class="en">{nen}</div></div>'
+        s += (f'<div class="step" data-cmd="{_h.escape(cmd, quote=True)}" data-cmd-en="{_h.escape(tr2en(cmd), quote=True)}" data-prompt="{_h.escape(prompt, quote=True)}">'
+              f'<pre class="o-tr">{esc(out)}</pre><pre class="o-en">{esc(tr2en(out))}</pre><div class="tr">{ntr}</div><div class="en">{nen}</div></div>')
     s += "</div>"
     if alt:
         s += ALT_RUN(*alt)
