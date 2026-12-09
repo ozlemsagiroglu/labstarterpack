@@ -1,0 +1,382 @@
+from helpers import *
+
+# =====================================================================
+# SEVİYE 0 — Başlangıç
+# =====================================================================
+L0 = LEVEL(0, "level-0", "Başlangıç: bilgisayarını hazırla", "Getting started: set up your machine",
+    "Neden Linux, kurulum (WSL/macOS), SSH anahtarı, bu repoyu klonlamak.",
+    "Why Linux, setup (WSL/macOS), SSH keys, cloning this repo.",
+    "Çalışan bir Linux terminali, GitHub'a SSH anahtarı ve bu reponun bilgisayarındaki kopyası. Sonraki her şey bunların üzerine kurulu.",
+    "A working Linux terminal, an SSH key on GitHub and a local copy of this repo. Everything after this builds on them.",
+    "1–2 saat", "1–2 hours",
+    [("Bilgisayarında bir Linux terminali açabileceksin (WSL, macOS ya da Linux).", "Open a Linux terminal on your machine (WSL, macOS or Linux)."),
+     ("SSH anahtarı oluşturup GitHub hesabına ekleyeceksin.", "Create an SSH key and add it to your GitHub account."),
+     ("Bu repoyu klonlayıp sayfayı yerelden açacaksın.", "Clone this repo and open the page locally.")],
+    [
+    LESSON("l0-why", "Neden Linux? Hangi dağıtım?", "Why Linux? Which distro?",
+        P("Biyoinformatikte bir şekilde Linux kullanacaksın. Nedenleri:", "In bioinformatics you will end up using Linux one way or another. Reasons:") +
+        UL([("Alanın temel araçları (<strong>samtools, Kraken2, DADA2, MetaPhlAn, Nextflow</strong>) önce Linux için yazılır. Başka sistemlerde de çalışabilirler, ama en az sorunla Linux'ta çalışırlar.",
+             "The core tools of the field (<strong>samtools, Kraken2, DADA2, MetaPhlAn, Nextflow</strong>) are built for Linux first. They may run elsewhere, but they cause the fewest problems on Linux."),
+            ("Üniversite ve ulusal hesaplama kümeleri (TRUBA dahil) neredeyse istisnasız Linux çalıştırır.", "University and national compute clusters (TRUBA included) almost always run Linux."),
+            ("Her şey betikle otomatikleşir: aynı analizi yüz kez aynı şekilde tekrar edebilirsin.", "Everything can be scripted: rerun the same analysis a hundred times, the same way."),
+            ("SSH ile uzaktaki bir makineye bağlanmak tek komut.", "Logging into a remote machine over SSH is one command.")]) +
+        NOTE("<strong>Labda Ubuntu kullanıyoruz.</strong> Kendi bilgisayarına kuracaksan Ubuntu LTS seç; belgesi bol, sorunun cevabı hep bir yerde yazılı. Kümelerde sık gördüğün Rocky/AlmaLinux da aynı aileden sayılır; komutların %95'i aynı.",
+             "<strong>We use Ubuntu in the lab.</strong> If you install Linux yourself, pick Ubuntu LTS: well documented, every problem already answered somewhere. Rocky/AlmaLinux, common on clusters, behave the same for 95% of commands.", "🎯")
+    ),
+    LESSON("l0-setup", "Kurulum: işletim sistemine göre", "Setup: by operating system",
+        '<div class="tabs"><button class="on" data-tab="os-win">🪟 Windows</button><button data-tab="os-mac">🍎 macOS</button><button data-tab="os-lin">🐧 Linux</button></div>'
+        '<div class="tabp on" id="os-win">' +
+          P("<strong>WSL kullan.</strong> WSL (Windows Subsystem for Linux), Windows içinde gerçek bir Ubuntu çalıştırır: sanal makine ya da çift önyükleme gerekmez.",
+            "<strong>Use WSL.</strong> WSL (Windows Subsystem for Linux) runs a real Ubuntu inside Windows: no virtual machine, no dual boot.") +
+          OL([("Windows sürümünü kontrol et: <kbd>Win</kbd>+<kbd>R</kbd> → <code>winver</code>. Windows 10 (build 19041+) veya Windows 11 gerekir.", "Check your version: <kbd>Win</kbd>+<kbd>R</kbd> → <code>winver</code>. You need Windows 10 (build 19041+) or Windows 11."),
+              ("PowerShell'i <strong>yönetici olarak</strong> aç ve aşağıdaki komutu çalıştır. İstediğinde bilgisayarı yeniden başlat.", "Open PowerShell <strong>as Administrator</strong> and run the command below. Restart when asked.")]) +
+          CODE("wsl --install") +
+          OL([("Yeniden başlayınca Ubuntu kurulumu tamamlanır ve bir Linux kullanıcı adı/şifresi ister. <strong>Bu şifreyi unutma</strong>; <code>sudo</code> her istediğinde lazım olacak.", "After the restart Ubuntu finishes installing and asks for a Linux username/password. <strong>Remember that password</strong>: <code>sudo</code> will ask for it."),
+              ("VS Code'u (Windows sürümü) kur, eklentilerden Microsoft'un <strong>WSL</strong> eklentisini ekle. Ubuntu terminalinde <code>code .</code> yazınca VS Code o klasörü Linux içinden açar.", "Install VS Code (Windows build) and add Microsoft's <strong>WSL</strong> extension. Typing <code>code .</code> in the Ubuntu terminal opens that folder from inside Linux.")]) +
+          NOTE("Dosyalarını Linux tarafında (<code>~/</code> altında) tut, <code>/mnt/c/...</code> altında değil. Windows diski üzerinden çalışmak çok daha yavaştır ve izin sorunları çıkarır. Windows Gezgini'nden Linux dosyalarına <code>\\\\wsl$\\Ubuntu\\home\\kullanici</code> yoluyla ulaşabilirsin.",
+               "Keep your files on the Linux side (under <code>~/</code>), not under <code>/mnt/c/...</code>. Working across the Windows disk is much slower and causes permission issues. Windows Explorer reaches Linux files at <code>\\\\wsl$\\Ubuntu\\home\\user</code>.", "⚠️", "warn") +
+        '</div><div class="tabp" id="os-mac">' +
+          P("macOS Unix tabanlıdır: Terminal uygulamasını açtığında zsh hazır. Komutların çoğu aynı çalışır.", "macOS is Unix-based: open the Terminal app and zsh is ready. Most commands work the same.") +
+          UL([("Komut satırı araçları için <a href='https://brew.sh' target='_blank'>Homebrew</a> kur.", "Install <a href='https://brew.sh' target='_blank'>Homebrew</a> for command-line tools."),
+              ("macOS'taki <code>sed</code>, <code>awk</code>, <code>date</code> BSD sürümleridir; bazı seçenekler Linux'takinden farklı. Takılırsan <code>brew install gnu-sed gawk coreutils</code>.", "macOS ships BSD versions of <code>sed</code>, <code>awk</code>, <code>date</code>; some flags differ from Linux. If stuck: <code>brew install gnu-sed gawk coreutils</code>."),
+              ("Apple Silicon (M1–M4) çiplerde bazı biyoinformatik araçlarının ARM sürümü yoktur. Bioconda paketi bulunamazsa önce bunu kontrol et.", "On Apple Silicon (M1–M4) some bioinformatics tools have no ARM build. If a bioconda package isn't found, check that first."),
+              ("<strong>Apptainer macOS'ta doğrudan çalışmaz.</strong> TRUBA hesabın varsa konteyner alıştırmasını orada yapabilirsin; yoksa terminal tekrarını izlemen yeterli.", "<strong>Apptainer does not run natively on macOS.</strong> If you have a TRUBA account you can do the container exercise there; otherwise the terminal replay is enough.")]) +
+        '</div><div class="tabp" id="os-lin">' +
+          P("Zaten Linux'tasın. Ubuntu LTS değilsen de sorun yok; paket yöneticin farklı olabilir (<code>apt</code> yerine <code>dnf</code> gibi) ama bu paketteki her şey çalışır.",
+            "You are already on Linux. Not on Ubuntu LTS? Fine: your package manager may differ (<code>dnf</code> instead of <code>apt</code>) but everything here works.") +
+          CODE("sudo apt update && sudo apt install -y git curl wget tree") +
+        '</div>'
+    ),
+    LESSON("l0-clone", "Bu repoyu bilgisayarına almak", "Getting this repo onto your machine",
+        P("Starter pack herkese açık bir GitHub reposunda duruyor. Sayfayı çevrimiçi de açabilirsin, ama alıştırmaların verisi için repoyu kendi bilgisayarına <strong>klonlaman</strong> gerekiyor. Herkese açık bir repoyu klonlamak için hesap ya da anahtar gerekmez:",
+          "The starter pack lives in a public GitHub repo. You can open the page online too, but for the exercise data you need to <strong>clone</strong> the repo to your machine. Cloning a public repo needs no account or key:") +
+        CODE("mkdir -p ~/projects && cd ~/projects\ngit clone {{REPO}}\ncd labstarterpack\nls") +
+        P("Sonra repodaki <code>index.html</code> dosyasını tarayıcıda aç: WSL'de <code>explorer.exe index.html</code>, macOS'ta <code>open index.html</code>, Linux'ta <code>xdg-open index.html</code>. İlerlemen o tarayıcıda saklanır. Bilgisayar değiştirirken sağ üstteki halkadan <strong>dışa aktar</strong>.",
+          "Then open the repo's <code>index.html</code> in your browser: in WSL <code>explorer.exe index.html</code>, on macOS <code>open index.html</code>, on Linux <code>xdg-open index.html</code>. Progress is stored in that browser. When switching machines, <strong>export</strong> from the ring at the top right.") +
+        P("Starter pack güncellendiğinde yeni hâlini almak için repo klasöründe <code>git pull</code> yeterli.", "When the starter pack is updated, run <code>git pull</code> in the repo folder to get the new version.")
+    ),
+    LESSON("l0-ssh", "SSH anahtarı: GitHub ve sunucular için", "SSH keys: for GitHub and servers",
+        P("Kendi kodunu GitHub'a <strong>göndermek</strong> (push), uzak sunuculara (ör. TRUBA) bağlanmak için bir <strong>SSH anahtarına</strong> ihtiyacın olacak. Şifre yazmaktan hem daha güvenli hem daha pratik.",
+          "To <strong>push</strong> your own code to GitHub and to connect to remote servers (e.g. TRUBA) you'll need an <strong>SSH key</strong>. It's both safer and handier than typing passwords.") +
+        H4("1. Anahtar çifti oluştur", "1. Create a key pair") +
+        CODE('ssh-keygen -t ed25519 -C "adin.soyadin@ornek.edu.tr"\n# Enter\'a basarak varsayılan konumu kabul et, sonra bir parola belirle') +
+        P("Bu iki dosya oluşturur: <code>~/.ssh/id_ed25519</code> (<strong>gizli</strong> anahtar, kimseyle paylaşma) ve <code>~/.ssh/id_ed25519.pub</code> (açık anahtar, paylaşılabilir).",
+          "This creates two files: <code>~/.ssh/id_ed25519</code> (the <strong>private</strong> key, never share it) and <code>~/.ssh/id_ed25519.pub</code> (the public key, safe to share).") +
+        H4("2. Açık anahtarı GitHub'a ekle", "2. Add the public key to GitHub") +
+        CODE("cat ~/.ssh/id_ed25519.pub") +
+        P("Çıktının tamamını kopyala → GitHub → <em>Settings → SSH and GPG keys → New SSH key</em> → yapıştır. Sonra test et:",
+          "Copy the whole output → GitHub → <em>Settings → SSH and GPG keys → New SSH key</em> → paste. Then test:") +
+        CODE("ssh -T git@github.com\n# \"Hi kullanici! You've successfully authenticated...\" görmelisin") +
+        P("Labın ortak kodları <a href='https://github.com/arikanlab' target='_blank'>arikanlab</a> organizasyonunda. Erişim için GitHub kullanıcı adını lab sorumlusuna ilet.",
+          "Shared lab code lives in the <a href='https://github.com/arikanlab' target='_blank'>arikanlab</a> organisation. Send your GitHub username to the lab admin for access.") +
+        NOTE("Uzak bir sunucuya bağlanmak da aynı mantık: <code>ssh kullanici@sunucu_adresi</code>. Bağlantı her seferinde şifre soruyorsa açık anahtarını sunucuya bir kez <code>ssh-copy-id kullanici@sunucu_adresi</code> ile ekle. (TRUBA'nın kendine özgü adımları HPC kursunda.)",
+             "Connecting to a remote server works the same way: <code>ssh user@server_address</code>. If it asks for a password every time, add your public key once with <code>ssh-copy-id user@server_address</code>. (TRUBA's own steps are in the HPC course.)", "🖥️")
+    ),
+    EX("l0_secret", "İlk dosyan", "Your first file",
+       "Repoyu klonladıktan sonra <code>data/README_FIRST.txt</code> dosyasını terminalde ekrana yazdır. İçindeki <strong>gizli kelime</strong> ne?",
+       "After cloning the repo, print <code>data/README_FIRST.txt</code> in the terminal. What is the <strong>secret word</strong> inside?",
+       "Bir dosyanın içeriğini ekrana basan komut üç harfli, adı da bir hayvanı andırıyor.", "The command that prints a file is three letters long and sounds like an animal.",
+       "cd ~/projects/lab-starterpack\ncat data/README_FIRST.txt", ph=("gizli kelime", "secret word")),
+    QUIZ("q0", "Kurulum sınavı", "Setup quiz", [
+        ("Hangi dosya <strong>asla</strong> paylaşılmamalı?", "Which file must you <strong>never</strong> share?",
+         [("~/.ssh/id_ed25519.pub", "~/.ssh/id_ed25519.pub"), ("~/.ssh/id_ed25519", "~/.ssh/id_ed25519"), ("~/.ssh/known_hosts", "~/.ssh/known_hosts")], 1,
+         "Uzantısız olan gizli anahtardır. <code>.pub</code> olanı GitHub'a ve sunuculara verirsin.", "The one without an extension is the private key. The <code>.pub</code> one is what you give to GitHub and servers."),
+        ("WSL kullanıyorsun. Analiz dosyalarını nerede tutmalısın?", "You use WSL. Where should your analysis files live?",
+         [("/mnt/c/Users/... altında, Windows'tan kolay erişmek için", "Under /mnt/c/Users/... so Windows can reach them easily"), ("Linux ev dizininde (~/)", "In the Linux home directory (~/)"), ("Fark etmez", "It doesn't matter")], 1,
+         "Windows diski üzerinden çalışmak yavaştır ve izin sorunları çıkarır.", "Working across the Windows disk is slow and causes permission problems."),
+        ("İlerlemen nerede saklanıyor?", "Where is your progress stored?",
+         [("GitHub reposunda", "In the GitHub repo"), ("Bu tarayıcıda, yalnızca bu bilgisayarda", "In this browser, on this computer only"), ("Lab sunucusunda", "On the lab server")], 1,
+         "Tarayıcının yerel depolamasında. Bilgisayar ya da tarayıcı değiştirirken JSON olarak dışa aktar, sonra içe aktar.", "In the browser's local storage. Export to JSON before switching computer or browser, then import it."),
+        ("<code>ssh -T git@github.com</code> ne işe yarar?", "What does <code>ssh -T git@github.com</code> do?",
+         [("Repoyu indirir", "Downloads the repo"), ("SSH anahtarının GitHub'da tanındığını test eder", "Tests that GitHub recognises your SSH key"), ("Yeni anahtar üretir", "Generates a new key")], 1,
+         "Yalnızca kimlik doğrulamayı test eder; bir şey indirmez.", "It only tests authentication; it downloads nothing."),
+    ]),
+    ])
+
+# =====================================================================
+# SEVİYE 1 — Terminal temelleri
+# =====================================================================
+L1 = LEVEL(1, "level-1", "Terminal temelleri", "Terminal basics",
+    "Dosya sisteminde gezinmek, dosyalara bakmak, borular ve yönlendirme.",
+    "Navigating the file system, looking at files, pipes and redirection.",
+    "Her gün kullanacağın 25 komut. Bu seviyeyi bitiren biri sunucuda kaybolmaz.",
+    "The 25 commands you will use every day. Finish this level and you won't get lost on a server.",
+    "3–4 saat", "3–4 hours",
+    [("Mutlak ve göreli yollarla dosya sisteminde gezineceksin.", "Navigate with absolute and relative paths."),
+     ("Sıkıştırılmış FASTQ dosyalarını açmadan inceleyeceksin.", "Inspect compressed FASTQ files without unpacking them."),
+     ("Komutları borularla (<code>|</code>) birbirine bağlayıp sonuçları dosyaya yazacaksın.", "Chain commands with pipes (<code>|</code>) and write results to files.")],
+    [
+    LESSON("l1-anatomy", "Bir komutun anatomisi", "Anatomy of a command",
+        P("Terminal, bilgisayara metinle komut verdiğin penceredir; içinde çalışan programa <strong>kabuk</strong> (shell) denir. Ubuntu'da bu genelde <code>bash</code>, macOS'ta <code>zsh</code>. Her komut aynı kalıbı izler:",
+          "The terminal is the window where you type commands; the program running inside it is the <strong>shell</strong>. On Ubuntu that's usually <code>bash</code>, on macOS <code>zsh</code>. Every command follows the same pattern:") +
+        CODE("komut  -seçenekler  argümanlar\nls     -lh          data/16s/reads/") +
+        UL([("<strong>Seçenekler</strong> davranışı değiştirir: <code>-l</code> uzun liste, <code>-h</code> okunabilir boyut. Tek tire tek harf, çift tire uzun ad: <code>--help</code>.", "<strong>Options</strong> change behaviour: <code>-l</code> long listing, <code>-h</code> human-readable sizes. Single dash for one letter, double dash for long names: <code>--help</code>."),
+            ("<strong>Yardım</strong> her zaman yanında: <code>ls --help</code>, <code>man ls</code> (çıkmak için <kbd>q</kbd>). Uzun bir komutu anlamak için <a href='https://explainshell.com' target='_blank'>explainshell.com</a>.", "<strong>Help</strong> is always there: <code>ls --help</code>, <code>man ls</code> (press <kbd>q</kbd> to quit). To decode a long command: <a href='https://explainshell.com' target='_blank'>explainshell.com</a>."),
+            ("Linux <strong>büyük/küçük harfe duyarlıdır</strong>: <code>Data</code> ile <code>data</code> farklı klasörlerdir. Dosya adlarında boşluk ve Türkçe karakter kullanma; <code>alt_cizgi</code> kullan.", "Linux is <strong>case-sensitive</strong>: <code>Data</code> and <code>data</code> are different folders. Avoid spaces and non-ASCII letters in file names; use <code>under_scores</code>.")]) +
+        H4("Yollar", "Paths") +
+        CT([("/", "Kök dizin, her şeyin başladığı yer", "Root directory, where everything starts"),
+            ("~", "Ev dizinin (ör. /home/ayse)", "Your home directory (e.g. /home/ayse)"),
+            (".", "Bulunduğun dizin", "The current directory"),
+            ("..", "Bir üst dizin", "The parent directory"),
+            ("/home/ayse/projects", "Mutlak yol: / ile başlar, nereden çağırırsan çağır aynı yeri gösterir", "Absolute path: starts with /, means the same place from anywhere"),
+            ("data/16s", "Göreli yol: bulunduğun yere göre yorumlanır", "Relative path: interpreted from where you are")])
+    ),
+    LESSON("l1-nav", "Gezinme ve dosya işlemleri", "Navigation and file operations",
+        CT([("pwd", "Şu an hangi dizindesin?", "Where am I?"),
+            ("ls", "Dizindeki dosyaları listele", "List files in the directory"),
+            ("ls -lh", "Ayrıntılı liste, okunabilir boyutlarla", "Detailed list with readable sizes"),
+            ("ls -a", "Gizli dosyalar dahil (. ile başlayanlar)", "Include hidden files (starting with .)"),
+            ("cd data/16s", "Dizine gir", "Change into a directory"),
+            ("cd ..", "Bir üst dizine çık", "Go up one level"),
+            ("cd ~   (ya da sadece cd)", "Ev dizinine dön", "Go back home"),
+            ("cd -", "Bir önceki dizine dön", "Go back to the previous directory"),
+            ("mkdir -p results/qc", "Dizin oluştur (-p: ara dizinleri de)", "Make a directory (-p: parents too)"),
+            ("touch notes.txt", "Boş dosya oluştur", "Create an empty file"),
+            ("cp a.txt b.txt", "Kopyala (klasör için cp -r)", "Copy (cp -r for folders)"),
+            ("mv eski.txt yeni.txt", "Taşı ya da yeniden adlandır", "Move or rename"),
+            ("rm dosya.txt", "Sil (çöp kutusu yok!)", "Delete (there is no trash!)"),
+            ("rm -r klasor/", "Klasörü içeriğiyle sil", "Delete a folder and its contents"),
+            ("tree -L 2", "Dizin ağacını 2 seviye göster", "Show the directory tree 2 levels deep")]) +
+        NOTE("<code>rm</code> geri alınamaz. Özellikle <code>rm -r</code> ve <code>*</code> birlikteyse komutu çalıştırmadan önce aynı deseni <code>ls</code> ile dene: <code>ls data/*.tmp</code> → doğruysa <code>rm data/*.tmp</code>. Ham veriyi (<code>raw/</code>) asla değiştirme; kopyası üzerinde çalış.",
+             "<code>rm</code> cannot be undone. Especially with <code>rm -r</code> and <code>*</code>, try the same pattern with <code>ls</code> first: <code>ls data/*.tmp</code> → if right, <code>rm data/*.tmp</code>. Never modify raw data (<code>raw/</code>); work on a copy.", "🚫", "warn") +
+        H4("Joker karakterler", "Wildcards") +
+        CT([("*", "Herhangi bir şey: *.fastq.gz", "Anything: *.fastq.gz"),
+            ("?", "Tek bir karakter: S0?_R1.fastq.gz", "Exactly one character: S0?_R1.fastq.gz"),
+            ("[12]", "Listedekilerden biri: *_R[12].fastq.gz", "One of the listed: *_R[12].fastq.gz"),
+            ("{a,b}", "Genişletme: S0{1,2}_R1.fastq.gz → iki ad", "Expansion: S0{1,2}_R1.fastq.gz → two names")])
+    ),
+    LESSON("l1-view", "Dosyalara bakmak (sıkıştırılmışlar dahil)", "Looking at files (compressed ones too)",
+        CT([("cat dosya.txt", "Tüm içeriği ekrana bas (küçük dosyalar için)", "Print the whole file (small files only)"),
+            ("less dosya.txt", "Sayfa sayfa gez; / ile ara, q ile çık", "Page through; / to search, q to quit"),
+            ("less -S tablo.tsv", "Satırları kaydırmadan göster (geniş tablolar)", "Don't wrap lines (wide tables)"),
+            ("head -n 5 dosya", "İlk 5 satır", "First 5 lines"),
+            ("tail -n 5 dosya", "Son 5 satır", "Last 5 lines"),
+            ("tail -n +2 dosya", "2. satırdan itibaren (başlığı atla)", "From line 2 onwards (skip the header)"),
+            ("tail -f log.txt", "Dosyaya eklenenleri canlı izle", "Follow a growing file live"),
+            ("wc -l dosya", "Satır sayısı", "Count lines"),
+            ("zcat dosya.gz", ".gz dosyayı açmadan oku", "Read a .gz file without unpacking"),
+            ("zless dosya.gz", ".gz için less", "less for .gz files"),
+            ("nano dosya.txt", "Terminal içinde basit düzenleyici (Ctrl+O kaydet, Ctrl+X çık)", "Simple terminal editor (Ctrl+O save, Ctrl+X exit)")]) +
+        H4("FASTQ dosyası nasıl görünür?", "What does a FASTQ file look like?") +
+        P("Sekanslama okumaları FASTQ formatında gelir. Her okuma <strong>tam 4 satırdır</strong>; okuma sayısını bulmak için satır sayısını 4'e bölersin.",
+          "Sequencing reads come as FASTQ. Each read is <strong>exactly 4 lines</strong>; to count reads, divide the line count by 4.") +
+        CODE("@M05412:118:000000000-LBX7K:1:1101:16992:8623 1:N:0:1   # 1: okuma kimliği / read ID\nGGTGTGATAAGCAAACCACCCTACTGGCACGAAG...                       # 2: dizi / sequence\n+                                                           # 3: ayırıcı / separator\nFFFFFFF:FFF:FFFFFFFFFFF,FFFFF,FFFF...                       # 4: kalite / quality (Phred+33)") +
+        NOTE("Sekanslama dosyaları neredeyse her zaman <code>.fastq.gz</code> olarak sıkıştırılmış gelir. <strong>Açma!</strong> Boyutu 4–5 kat büyütür. <code>zcat</code>, <code>zless</code>, <code>zgrep</code> ile sıkıştırılmış hâlde çalış; araçların çoğu da <code>.gz</code>'yi doğrudan okur.",
+             "Sequencing files almost always arrive compressed as <code>.fastq.gz</code>. <strong>Don't unpack them!</strong> It makes them 4–5× bigger. Use <code>zcat</code>, <code>zless</code>, <code>zgrep</code>; most tools read <code>.gz</code> directly too.", "📦")
+    ),
+    LESSON("l1-pipes", "Borular ve yönlendirme", "Pipes and redirection",
+        P("Küçük komutları art arda bağlayarak çoğu işi tek satırda yapabilirsin. <code>|</code> (boru) bir komutun çıktısını diğerine girdi olarak verir; <code>&gt;</code> çıktıyı dosyaya yazar.",
+          "By chaining small commands you can do most jobs in a single line. <code>|</code> (pipe) feeds one command's output into the next; <code>&gt;</code> writes output to a file.") +
+        CT([("komut > cikti.txt", "Çıktıyı dosyaya yaz (dosya varsa ÜZERİNE YAZAR)", "Write output to a file (OVERWRITES if it exists)"),
+            ("komut >> cikti.txt", "Dosyanın sonuna ekle", "Append to the file"),
+            ("komut 2> hata.log", "Hata mesajlarını ayrı dosyaya yaz", "Write error messages to a separate file"),
+            ("komut > out.txt 2>&1", "Çıktı ve hataları aynı dosyaya", "Output and errors to the same file"),
+            ("komut1 | komut2", "komut1'in çıktısı → komut2'nin girdisi", "command1's output → command2's input")]) +
+        P("Örnek: bir FASTQ dosyasında kaç okuma var?", "Example: how many reads are in a FASTQ file?") +
+        CODE("zcat data/16s/reads/S01_R1.fastq.gz | wc -l          # satır sayısı / line count\necho $(( $(zcat data/16s/reads/S01_R1.fastq.gz | wc -l) / 4 ))   # okuma sayısı / read count") +
+        P("<code>$( ... )</code> içindeki komutun çıktısını yerine koyar; <code>$(( ... ))</code> tam sayı aritmetiği yapar.",
+          "<code>$( ... )</code> substitutes the output of the command inside; <code>$(( ... ))</code> does integer arithmetic.")
+    ),
+    LESSON("l1-shortcuts", "Kısayollar ve sistem durumu", "Shortcuts and system status",
+        TBL(["Kısayol", "Ne yapar"], ["Shortcut", "What it does"], [
+            ("Tab", "Dosya/komut adını tamamla. Yazım hatalarını önler; iki kez basınca seçenekleri gösterir.", "Autocomplete names. Prevents typos; press twice to list options."),
+            ("↑ / ↓", "Komut geçmişinde gez", "Scroll through command history"),
+            ("Ctrl+R", "Geçmişte ara: yazdığın kelimeyi içeren eski komutu bulur", "Search history: finds an earlier command containing what you type"),
+            ("Ctrl+C", "Çalışan komutu durdur", "Stop the running command"),
+            ("Ctrl+L", "Ekranı temizle", "Clear the screen"),
+            ("Ctrl+A / Ctrl+E", "Satır başına / sonuna git", "Jump to start / end of line"),
+            ("Ctrl+U / Ctrl+K", "İmleçten başa / sona kadar sil", "Delete to start / end of line"),
+            ("history", "Geçmişi listele; !42 ile 42. komutu tekrar çalıştır", "List history; rerun command 42 with !42")]) +
+        CT([("df -h", "Disklerde ne kadar boş yer var?", "How much disk space is free?"),
+            ("du -sh klasor/", "Bir klasör ne kadar yer kaplıyor?", "How big is a folder?"),
+            ("htop  (ya da top)", "Çalışan işlemler, CPU ve bellek kullanımı", "Running processes, CPU and memory use"),
+            ("free -h", "Bellek (RAM) durumu", "Memory (RAM) status"),
+            ("nproc", "Kaç CPU çekirdeği var?", "How many CPU cores?"),
+            ("ps aux | grep kraken2", "Belirli bir işlemi bul", "Find a specific process"),
+            ("kill PID", "İşlemi durdur (PID'yi htop/ps'den al)", "Stop a process (PID from htop/ps)"),
+            ("which python", "Hangi python çalışacak? Ortam kontrolü için çok kullanışlı", "Which python will run? Great for checking environments"),
+            ("chmod +x betik.sh", "Dosyayı çalıştırılabilir yap", "Make a file executable")]) +
+        NOTE("Paylaşılan bir sunucuda çalışırken önce <code>htop</code> ve <code>df -h</code> ile kimin neyi kullandığına bak. Tüm çekirdekleri ya da diski doldurmak başkalarının işini durdurur.",
+             "On a shared server, check <code>htop</code> and <code>df -h</code> first to see who is using what. Filling all cores or the disk stops everyone else's work.", "🤝", "lab")
+    ),
+    EX("l1_nfiles", "Kaç FASTQ dosyası var?", "How many FASTQ files?",
+       "<code>data/16s/reads/</code> dizininde uzantısı <code>.fastq.gz</code> olan kaç dosya var?",
+       "How many files ending in <code>.fastq.gz</code> are in <code>data/16s/reads/</code>?",
+       "Önce <code>ls</code> ile joker karakter kullan, sonra çıktıyı satır sayan komuta boru ile ver.", "Use <code>ls</code> with a wildcard, then pipe the output into the line-counting command.",
+       "ls data/16s/reads/*.fastq.gz | wc -l", ph=("sayı", "number")),
+    EX("l1_meta_rows", "Kaç örnek var?", "How many samples?",
+       "<code>data/16s/metadata.tsv</code> dosyasında başlık satırı hariç kaç örnek var?",
+       "Excluding the header line, how many samples are in <code>data/16s/metadata.tsv</code>?",
+       "<code>tail -n +2</code> başlığı atlar.", "<code>tail -n +2</code> skips the header.",
+       "tail -n +2 data/16s/metadata.tsv | wc -l", ph=("sayı", "number")),
+    EX("l1_treat", "Treatment grubu", "Treatment group",
+       "Metadata'da <code>Treatment</code> grubunda kaç örnek var?",
+       "How many samples in the metadata are in the <code>Treatment</code> group?",
+       "<code>grep</code>'in eşleşen satırları <em>sayan</em> bir seçeneği var.", "<code>grep</code> has an option that <em>counts</em> matching lines.",
+       "grep -c Treatment data/16s/metadata.tsv", ph=("sayı", "number")),
+    EX("l1_s01reads", "Okuma sayısı", "Read count",
+       "<code>S01_R1.fastq.gz</code> dosyasında kaç <strong>okuma</strong> var? (satır değil!)",
+       "How many <strong>reads</strong> are in <code>S01_R1.fastq.gz</code>? (not lines!)",
+       "Dosya sıkıştırılmış: önce <code>zcat</code>. Her okuma 4 satır.", "The file is compressed: <code>zcat</code> first. Each read is 4 lines.",
+       "zcat data/16s/reads/S01_R1.fastq.gz | wc -l\n# çıkan sayıyı 4'e böl / divide by 4", ph=("sayı", "number")),
+    EX("l1_header", "İlk okumanın kimliği", "The first read's ID",
+       "<code>S03_R2.fastq.gz</code> dosyasındaki <strong>ilk satırı</strong> olduğu gibi yaz (başındaki <code>@</code> dahil).",
+       "Write the <strong>first line</strong> of <code>S03_R2.fastq.gz</code> exactly (including the leading <code>@</code>).",
+       "<code>zcat</code> ve <code>head</code>'i boruyla birleştir. Kopyala-yapıştır serbest.", "Pipe <code>zcat</code> into <code>head</code>. Copy-paste is allowed.",
+       "zcat data/16s/reads/S03_R2.fastq.gz | head -n 1", ph=("@M05412:...", "@M05412:...")),
+    EX("l1_bacteroides", "Kaç Bacteroides ASV'si?", "How many Bacteroides ASVs?",
+       "<code>data/16s/taxonomy.tsv</code> dosyasında cinsi (Genus) tam olarak <code>Bacteroides</code> olan kaç ASV var? Dikkat: <em>Bacteroidota</em>, <em>Bacteroidales</em> gibi kelimeler de aynı harflerle başlıyor.",
+       "In <code>data/16s/taxonomy.tsv</code>, how many ASVs have genus exactly <code>Bacteroides</code>? Careful: <em>Bacteroidota</em>, <em>Bacteroidales</em> start with the same letters.",
+       "<code>grep -w</code> yalnızca tam kelime eşleşmelerini sayar.", "<code>grep -w</code> matches whole words only.",
+       "grep -cw Bacteroides data/16s/taxonomy.tsv\n# kontrol için: grep -w Bacteroides data/16s/taxonomy.tsv", ph=("sayı", "number")),
+    QUIZ("q1", "Terminal sınavı", "Terminal quiz", [
+        ("<code>komut &gt; sonuc.txt</code> çalıştırdın ve <code>sonuc.txt</code> zaten vardı. Ne olur?", "You run <code>command &gt; result.txt</code> and <code>result.txt</code> already exists. What happens?",
+         [("Sonuna eklenir", "It is appended"), ("Üzerine yazılır, eski içerik gider", "It is overwritten; old content is gone"), ("Hata verir", "It errors")], 1,
+         "<code>&gt;</code> üzerine yazar, <code>&gt;&gt;</code> ekler.", "<code>&gt;</code> overwrites, <code>&gt;&gt;</code> appends."),
+        ("Bir FASTQ.gz dosyasının satır sayısı 8000. Kaç okuma var?", "A FASTQ.gz file has 8000 lines. How many reads?",
+         [("8000", "8000"), ("4000", "4000"), ("2000", "2000"), ("Okuma uzunluğuna bağlı", "Depends on read length")], 2,
+         "Her okuma 4 satırdır: 8000 / 4 = 2000.", "Each read is 4 lines: 8000 / 4 = 2000."),
+        ("<code>cd ..</code> ne yapar?", "What does <code>cd ..</code> do?",
+         [("Ev dizinine gider", "Goes home"), ("Bir üst dizine çıkar", "Goes up one level"), ("Önceki dizine döner", "Returns to the previous directory")], 1,
+         "<code>..</code> üst dizin demek. Önceki dizine dönmek için <code>cd -</code>.", "<code>..</code> means the parent directory. For the previous directory, use <code>cd -</code>."),
+        ("<code>rm *.fastq.gz</code> çalıştırmadan önce en iyi alışkanlık nedir?", "What's the best habit before running <code>rm *.fastq.gz</code>?",
+         [("Önce <code>ls *.fastq.gz</code> ile neyin silineceğini görmek", "Run <code>ls *.fastq.gz</code> first to see what would be deleted"), ("<code>sudo</code> eklemek", "Add <code>sudo</code>"), ("Hiçbiri, rm geri alınabilir", "None, rm can be undone")], 0,
+         "Linux'ta çöp kutusu yok. Aynı deseni önce <code>ls</code> ile dene.", "There's no trash on Linux. Try the same pattern with <code>ls</code> first."),
+    ]),
+    ])
+
+# =====================================================================
+# SEVİYE 2 — Metin işleme, betikler, Git
+# =====================================================================
+L2 = LEVEL(2, "level-2", "Metin işleme, betikler ve Git", "Text processing, scripts and Git",
+    "grep, cut, sort, awk; döngüler, betikler, uzun işler, veri transferi, Git.",
+    "grep, cut, sort, awk; loops, scripts, long jobs, data transfer, Git.",
+    "Tabloları Excel'e açmadan süzmek, onlarca örneği tek döngüyle işlemek ve işini Git ile güvene almak.",
+    "Filter tables without opening Excel, process dozens of samples with one loop, and keep your work safe with Git.",
+    "5–6 saat", "5–6 hours",
+    [("TSV tablolarından sütun çekip filtreleyecek, sayacaksın.", "Extract, filter and count columns in TSV tables."),
+     ("Örnekler üzerinde <code>for</code> döngüsüyle aynı komutu çalıştıracaksın.", "Run the same command over samples with a <code>for</code> loop."),
+     ("Veri transferini <code>rsync</code> ve <code>md5sum</code> ile güvenli yapacaksın.", "Transfer data safely with <code>rsync</code> and <code>md5sum</code>."),
+     ("Kodunu Git ile sürümleyip GitHub'a göndereceksin.", "Version your code with Git and push it to GitHub.")],
+    [
+    LESSON("l2-text", "grep, cut, sort, uniq", "grep, cut, sort, uniq",
+        P("Biyoinformatikteki dosyaların çoğu düz metin tablodur: TSV (sekmeyle ayrılmış), CSV, GTF, Kraken raporu... Bu dört komut ile çoğu soruyu bir satırda cevaplarsın.",
+          "Most bioinformatics files are plain-text tables: TSV, CSV, GTF, Kraken reports... With these four commands you answer most questions in one line.") +
+        CT([("grep 'desen' dosya", "Deseni içeren satırlar", "Lines containing the pattern"),
+            ("grep -c / -v / -i / -w", "say / tersini al / büyük-küçük harf önemsiz / tam kelime", "count / invert / ignore case / whole word"),
+            ("zgrep 'desen' dosya.gz", "Sıkıştırılmış dosyada ara", "Search a compressed file"),
+            ("cut -f 2,4 tablo.tsv", "2. ve 4. sütunları al (varsayılan ayırıcı sekme)", "Take columns 2 and 4 (tab is the default delimiter)"),
+            ("cut -d ',' -f 1 tablo.csv", "Virgülle ayrılmış dosyada 1. sütun", "Column 1 of a comma-separated file"),
+            ("sort", "Alfabetik sırala", "Sort alphabetically"),
+            ("sort -k2,2nr", "2. sütuna göre, sayısal, büyükten küçüğe", "By column 2, numeric, descending"),
+            ("sort -u", "Sırala ve tekrarları at", "Sort and drop duplicates"),
+            ("uniq -c", "Ardışık tekrarları say (önce sort!)", "Count consecutive duplicates (sort first!)"),
+            ("column -t -s $'\\t' tablo.tsv", "Sekmeli tabloyu hizalı göster", "Pretty-print a tab-separated table")]) +
+        P("Örnek: metadata'da her grupta kaç örnek var?", "Example: how many samples per group in the metadata?") +
+        CODE("tail -n +2 data/16s/metadata.tsv | cut -f 2 | sort | uniq -c")
+    ),
+    LESSON("l2-awk", "awk: sütunlarla düşünmek", "awk: thinking in columns",
+        P("<strong>awk</strong> satır satır okur ve her satırı sütunlara böler: <code>$1</code> birinci sütun, <code>$NF</code> son sütun, <code>NR</code> satır numarası. Filtreleme, sütun seçme ve hesaplamayı tek adımda yapar; çok büyük dosyalarda bile hızlıdır.",
+          "<strong>awk</strong> reads line by line and splits each line into columns: <code>$1</code> first column, <code>$NF</code> last, <code>NR</code> line number. It filters, selects and computes in one step, and stays fast on huge files.") +
+        CODE("awk '{print $1}' dosya.txt                     # 1. sütun / column 1\nawk -F'\\t' '{print $1, $3}' tablo.tsv          # sekmeli dosyada 1. ve 3. sütun\nawk -F'\\t' '$3 > 100' tablo.tsv                 # 3. sütunu 100'den büyük satırlar\nawk -F'\\t' 'NR > 1 {s += $2} END {print s}' t.tsv   # başlığı atla, 2. sütunu topla\nawk -F'\\t' '$7 == \"Bacteroides\"' data/16s/taxonomy.tsv   # tam eşleşme") +
+        H4("FASTQ ile awk", "awk with FASTQ") +
+        P("FASTQ'da dizi her zaman 4'lü grubun 2. satırıdır: <code>NR % 4 == 2</code>. Okuma uzunluklarını görmek için:",
+          "In FASTQ the sequence is always line 2 of each group of 4: <code>NR % 4 == 2</code>. To see read lengths:") +
+        CODE("zcat data/16s/reads/S01_R1.fastq.gz | awk 'NR % 4 == 2 {print length($0)}' | sort -n | uniq -c | tail") +
+        NOTE("<code>-F'\\t'</code> yazmayı unutma: awk varsayılan olarak <em>herhangi bir boşlukta</em> böler. Taksonomi adlarında boşluk varsa (\"Escherichia coli\") sütunlar kayar.",
+             "Don't forget <code>-F'\\t'</code>: by default awk splits on <em>any whitespace</em>. If taxon names contain spaces (\"Escherichia coli\"), your columns shift.", "⚠️", "warn") +
+        P("Sık kullanılan bir tane daha: <code>sed</code> ile bul-değiştir. <code>sed 's/eski/yeni/g' dosya</code> ekrana basar; dosyanın kendisini değiştirmek için <code>-i</code> ekle (önce yedeğin olsun).",
+          "One more you'll use often: find-and-replace with <code>sed</code>. <code>sed 's/old/new/g' file</code> prints to screen; add <code>-i</code> to edit the file itself (have a backup first).")
+    ),
+    LESSON("l2-loops", "Değişkenler, döngüler ve betikler", "Variables, loops and scripts",
+        P("Sekiz örnekte aynı komutu sekiz kez yazmak yerine döngü kurarsın. Dosya adından örnek adını çıkarmak için <code>basename</code> kullan.",
+          "Instead of typing the same command for eight samples, write a loop. Use <code>basename</code> to get the sample name from the file name.") +
+        CODE('for f in data/16s/reads/*_R1.fastq.gz; do\n    sample=$(basename "$f" _R1.fastq.gz)\n    n=$(( $(zcat "$f" | wc -l) / 4 ))\n    echo -e "${sample}\\t${n}"\ndone') +
+        UL([("Değişken tanımlarken <code>=</code> etrafında <strong>boşluk olmaz</strong>: <code>x=5</code> doğru, <code>x = 5</code> hata.", "No <strong>spaces</strong> around <code>=</code> when setting a variable: <code>x=5</code> works, <code>x = 5</code> fails."),
+            ("Değişkeni her zaman tırnakla kullan: <code>\"$f\"</code>. Dosya adında boşluk varsa tırnaksız hâli bozulur.", "Always quote variables: <code>\"$f\"</code>. Unquoted, a space in a file name breaks things."),
+            ("<code>${sample}_trimmed.fq.gz</code> gibi süslü parantez, değişken adının nerede bittiğini belirtir.", "Curly braces as in <code>${sample}_trimmed.fq.gz</code> mark where the variable name ends.")]) +
+        H4("Betik dosyası", "A script file") +
+        P("Bir kereden fazla çalıştıracağın her şeyi betiğe yaz. <code>scripts/</code> altında tut ve Git ile sürümle.", "Anything you'll run more than once goes into a script. Keep it under <code>scripts/</code> and version it with Git.") +
+        CODE('#!/usr/bin/env bash\n# count_reads.sh — her örnekteki okuma sayısını yazar\nset -euo pipefail     # hata olursa dur, tanımsız değişkende dur\n\nindir="${1:-data/16s/reads}"\nfor f in "$indir"/*_R1.fastq.gz; do\n    s=$(basename "$f" _R1.fastq.gz)\n    echo -e "$s\\t$(( $(zcat "$f" | wc -l) / 4 ))"\ndone') +
+        CODE("chmod +x scripts/count_reads.sh\n./scripts/count_reads.sh data/16s/reads > read_counts.tsv") +
+        NOTE("<code>set -euo pipefail</code> her betiğin ikinci satırı olsun. Olmazsa bir adım sessizce başarısız olur ve sonraki adımlar boş dosyalarla devam eder; saatler sonra anlamsız sonuçlarla karşılaşırsın.",
+             "Make <code>set -euo pipefail</code> the second line of every script. Without it a step fails silently and the next steps carry on with empty files; hours later you face meaningless results.", "🛡️")
+    ),
+    LESSON("l2-long", "Uzun süren işler: tmux ve nohup", "Long-running jobs: tmux and nohup",
+        P("SSH bağlantın koparsa o oturumda çalışan komut da ölür. Saatler süren bir işi korumak için iki yol:",
+          "If your SSH connection drops, commands running in that session die with it. Two ways to protect a job that takes hours:") +
+        CT([("tmux new -s analiz", "Yeni, adı 'analiz' olan oturum başlat", "Start a new session named 'analiz'"),
+            ("Ctrl+B, sonra D", "Oturumdan ayrıl (iş çalışmaya devam eder)", "Detach (the job keeps running)"),
+            ("tmux ls", "Açık oturumları listele", "List sessions"),
+            ("tmux attach -t analiz", "Oturuma geri dön", "Re-attach to the session"),
+            ("nohup ./betik.sh > log.txt 2>&1 &", "Arka planda, bağlantıdan bağımsız çalıştır", "Run in the background, independent of the connection")]) +
+        NOTE("TRUBA gibi kümelerde uzun işler için tmux değil <strong>Slurm</strong> kullanılır (HPC kursu). Giriş sunucusunda ağır iş çalıştırmak yasaktır.",
+             "On clusters like TRUBA, long jobs go through <strong>Slurm</strong>, not tmux (HPC course). Running heavy work on the login node is not allowed.", "ℹ️")
+    ),
+    LESSON("l2-transfer", "Veri indirme ve taşıma: wget, rsync, md5sum", "Downloading and moving data: wget, rsync, md5sum",
+        P("Sekanslama verisi gigabaytlarca tutar ve transfer sırasında bozulabilir. Bozuk bir dosyayı analizden önce yakalamak, sonradan saatlerce hata aramaktan iyidir.",
+          "Sequencing data runs to gigabytes and can get corrupted in transit. Catching a broken file before the analysis beats hunting for the error hours later.") +
+        CODE('wget -c "https://ornek.org/buyuk_dosya.tar.gz"          # -c: yarıda kalan indirmeyi sürdür\n\nrsync -avP raw/ kullanici@sunucu:/yol/raw/            # yerelden sunucuya\nrsync -avP kullanici@sunucu:/yol/results/ ./results/  # sunucudan yerele\n# -a: izin/zaman korunur, -v: ayrıntılı, -P: ilerleme + yarıda kalanı sürdür\n\nmd5sum *.fastq.gz > checksums.md5     # gönderen taraf\nmd5sum -c checksums.md5               # alan taraf: her dosya OK olmalı') +
+        UL([("<code>rsync</code>, <code>cp</code>/<code>scp</code>'den iyidir: yalnızca değişen dosyaları gönderir ve kopan transferi kaldığı yerden sürdürür.", "<code>rsync</code> beats <code>cp</code>/<code>scp</code>: it sends only changed files and resumes broken transfers."),
+            ("Kaynak klasörün sonundaki <code>/</code> önemlidir: <code>raw/</code> içeriği kopyalar, <code>raw</code> klasörün kendisini.", "The trailing <code>/</code> on the source matters: <code>raw/</code> copies the contents, <code>raw</code> copies the folder itself."),
+            ("Sekanslama firmaları genelde MD5 listesi verir. Veriyi aldığında önce <code>md5sum -c</code> çalıştır.", "Sequencing providers usually ship an MD5 list. Run <code>md5sum -c</code> before anything else when data arrives.")])
+    ),
+    LESSON("l2-git", "Git ve GitHub", "Git and GitHub",
+        P("Git, kodunun anlık görüntülerini (commit) saklar; bir şey bozulursa geri dönersin. GitHub bu geçmişin çevrimiçi kopyasıdır. Labın kodu <a href='https://github.com/arikanlab' target='_blank'>arikanlab</a> organizasyonunda durur: yayınlanan makalelerin kodları ve ortak projeler.",
+          "Git stores snapshots (commits) of your code; if something breaks, you go back. GitHub hosts an online copy of that history. Lab code lives in the <a href='https://github.com/arikanlab' target='_blank'>arikanlab</a> organisation: code for published papers and shared projects.") +
+        H4("Günlük akış", "Everyday workflow") +
+        CODE('git pull                         # 1. başlamadan önce son hâli al\n# ... çalış ...\ngit status                       # 2. ne değişti?\ngit add scripts/count_reads.sh   # 3. kaydedilecekleri seç\ngit commit -m "Okuma sayma betiği eklendi"   # 4. anlamlı bir mesajla kaydet\ngit push                         # 5. GitHub\'a gönder') +
+        H4("Dallar ve hataları düzeltmek", "Branches and fixing mistakes") +
+        CODE('git switch -c yeni-analiz       # yeni dal aç ve ona geç\ngit push -u origin yeni-analiz  # dalı GitHub\'a gönder, sonra Pull Request aç\n\ngit restore dosya.R             # kaydedilmemiş değişiklikleri geri al\ngit reset HEAD~1                # son commit\'i geri al, değişiklikler dosyada kalsın\ngit log --oneline --graph       # geçmişe bak') +
+        H4(".gitignore: Git'e girmemesi gerekenler", ".gitignore: what must stay out of Git") +
+        CODE("# .gitignore\n*.fastq.gz\n*.bam\nwork/\nresults/\n.nextflow*\n*.sif") +
+        NOTE("<strong>Ham veri, büyük çıktılar ve hasta bilgisi Git'e girmez.</strong> GitHub kod içindir. Bir kere gönderilen dosya, silsen bile geçmişte kalır. Gizli repo bile olsa kişisel veri içeren metadata'yı commit etme.",
+             "<strong>Raw data, large outputs and patient information never go into Git.</strong> GitHub is for code. Once pushed, a file stays in history even after you delete it. Even in a private repo, don't commit metadata containing personal data.", "🔒", "warn")
+    ),
+    EX("l2_total_reads", "Toplam okuma", "Total reads",
+       "Tüm <code>*_R1.fastq.gz</code> dosyalarındaki okumaların <strong>toplamı</strong> kaç?",
+       "What is the <strong>total</strong> number of reads across all <code>*_R1.fastq.gz</code> files?",
+       "Ya bir <code>for</code> döngüsü ya da <code>zcat</code>'e birden çok dosya ver: <code>zcat a.gz b.gz</code> hepsini art arda okur.", "Either a <code>for</code> loop, or give <code>zcat</code> several files: <code>zcat a.gz b.gz</code> reads them all in sequence.",
+       "echo $(( $(zcat data/16s/reads/*_R1.fastq.gz | wc -l) / 4 ))", ph=("sayı", "number")),
+    EX("l2_min_sample", "En az okumalı örnek", "Sample with the fewest reads",
+       "R1 dosyalarına göre <strong>en az okumaya</strong> sahip örnek hangisi? (ör. <code>S07</code>)",
+       "Based on the R1 files, which sample has the <strong>fewest reads</strong>? (e.g. <code>S07</code>)",
+       "Derste yazdığın döngü örnek adı ve sayı basıyor. Çıktıyı 2. sütuna göre sayısal sırala.", "The loop from the lesson prints sample and count. Sort its output numerically by column 2.",
+       'for f in data/16s/reads/*_R1.fastq.gz; do\n    echo -e "$(basename "$f" _R1.fastq.gz)\\t$(( $(zcat "$f" | wc -l) / 4 ))"\ndone | sort -k2,2n | head -n 1', ph=("örnek adı", "sample name")),
+    EX("l2_md5", "Bozuk dosyayı bul", "Find the corrupted file",
+       "<code>data/16s/reads/checksums.md5</code> sekanslama firmasından gelen MD5 listesi. Transfer sırasında bir dosya bozulmuş. <strong>Hangi dosya?</strong>",
+       "<code>data/16s/reads/checksums.md5</code> is the MD5 list from the sequencing provider. One file got corrupted in transit. <strong>Which one?</strong>",
+       "<code>md5sum -c</code> dosyadaki yollara göre çalışır, önce o klasöre gir.", "<code>md5sum -c</code> resolves paths relative to where you are, so cd into that folder first.",
+       "cd data/16s/reads\nmd5sum -c checksums.md5 | grep -v ': OK'\ncd -", ph=("dosya adı", "file name")),
+    EX("l2_phyla", "Kaç farklı şube?", "How many distinct phyla?",
+       "<code>taxonomy.tsv</code> dosyasında kaç <strong>farklı</strong> şube (Phylum, 3. sütun) var?",
+       "How many <strong>distinct</strong> phyla (Phylum, column 3) are in <code>taxonomy.tsv</code>?",
+       "Başlığı atla → 3. sütunu kes → tekrarsızlaştır → say.", "Skip header → cut column 3 → deduplicate → count.",
+       "tail -n +2 data/16s/taxonomy.tsv | cut -f 3 | sort -u | wc -l", ph=("sayı", "number")),
+    EX("l2_short", "Kısa okumalar", "Short reads",
+       "<code>S05_R1.fastq.gz</code> dosyasında uzunluğu <strong>200 bazdan kısa</strong> (&lt; 200) kaç okuma var?",
+       "How many reads in <code>S05_R1.fastq.gz</code> are <strong>shorter than 200 bases</strong> (&lt; 200)?",
+       "Dizi satırları <code>NR % 4 == 2</code>; <code>length($0)</code> satır uzunluğunu verir.", "Sequence lines are <code>NR % 4 == 2</code>; <code>length($0)</code> gives the line length.",
+       "zcat data/16s/reads/S05_R1.fastq.gz | awk 'NR % 4 == 2 && length($0) < 200' | wc -l", ph=("sayı", "number")),
+    EX("l2_sum_s02", "Bir örneğin toplam sayımı", "Total count for one sample",
+       "<code>asv_table.tsv</code>'de <code>S02</code> sütunundaki tüm sayımların toplamı (o örneğin sekanslama derinliği) kaç?",
+       "In <code>asv_table.tsv</code>, what is the sum of all counts in the <code>S02</code> column (that sample's sequencing depth)?",
+       "Önce <code>head -1</code> ile S02'nin kaçıncı sütun olduğuna bak. Sonra awk ile başlığı atlayıp topla.", "Check which column S02 is with <code>head -1</code>. Then sum it in awk, skipping the header.",
+       "head -n 1 data/16s/asv_table.tsv | tr '\\t' '\\n' | cat -n     # S02 kaçıncı sütun?\nawk -F'\\t' 'NR > 1 {s += $3} END {print s}' data/16s/asv_table.tsv", ph=("sayı", "number")),
+    QUIZ("q2", "Seviye 2 sınavı", "Level 2 quiz", [
+        ("<code>sort | uniq -c</code> içinde <code>sort</code> neden gerekli?", "Why is <code>sort</code> needed in <code>sort | uniq -c</code>?",
+         [("uniq yalnızca <em>ardışık</em> tekrarları birleştirir", "uniq only merges <em>adjacent</em> duplicates"), ("Çıktı güzel görünsün diye", "To make output look nicer"), ("Gerekli değil", "It isn't")], 0,
+         "Sıralanmamış listede aynı değer farklı yerlerde olabilir; uniq onları ayrı sayar.", "In an unsorted list the same value may appear in different places; uniq would count them separately."),
+        ("Bir betikte <code>set -euo pipefail</code> ne sağlar?", "What does <code>set -euo pipefail</code> give you in a script?",
+         [("Betiği hızlandırır", "Makes the script faster"), ("Bir komut başarısız olunca betiği durdurur", "Stops the script when a command fails"), ("Hataları gizler", "Hides errors")], 1,
+         "Sessizce yanlış sonuç üretmek yerine hatada durur.", "It stops on error instead of silently producing wrong results."),
+        ("SSH ile bağlısın ve 6 saat sürecek bir işi uzak bir sunucuda başlatacaksın. En güvenlisi?", "You are connected over SSH and starting a 6-hour job on a remote server. Safest option?",
+         [("Doğrudan çalıştır, bilgisayarı açık bırak", "Run it directly and leave the laptop on"), ("tmux içinde çalıştır", "Run it inside tmux"), ("İki terminal aç", "Open two terminals")], 1,
+         "Bağlantı koparsa tmux oturumu ve içindeki iş yaşamaya devam eder.", "If the connection drops, the tmux session and the job inside it survive."),
+        ("Hangisi Git reposuna <strong>girmemeli</strong>?", "Which should <strong>not</strong> go into a Git repo?",
+         [("Analiz betikleri", "Analysis scripts"), ("environment.yml", "environment.yml"), ("Ham FASTQ dosyaları", "Raw FASTQ files"), ("README.md", "README.md")], 2,
+         "Ham veri büyük ve çoğu zaman kişisel veridir. Yeri arşiv depolaması, Git değil.", "Raw data is large and often personal data. It belongs in archive storage, not Git."),
+    ]),
+    ])
+
+LEVELS_A = [L0, L1, L2]

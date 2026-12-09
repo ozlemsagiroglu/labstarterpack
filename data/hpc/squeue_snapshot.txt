@@ -1,0 +1,12 @@
+             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+           4821950     orfoz   ampliq     ayse PD       0:00      1 (Priority)
+           4821951     orfoz   ampliq     ayse PD       0:00      1 (Priority)
+           4821937     orfoz  kraken2     ayse  R    2:14:51      1 orfoz042
+           4821944     orfoz  metaphl    mehmet  R      47:03      1 orfoz117
+           4821946     debug   testjob   mehmet  R       3:12      1 orfoz003
+           4821952     orfoz   megahit     ayse PD       0:00      1 (Resources)
+           4821953     orfoz  humann3    zeynep PD       0:00      1 (QOSMaxCpuPerUserLimit)
+           4821940     orfoz   fastp_1   zeynep  R    1:02:44      1 orfoz201
+           4821941     orfoz   fastp_2   zeynep  R    1:02:40      1 orfoz202
+           4821955     hamsi   nfcore     ayse PD       0:00      1 (Priority)
+           4821956  barbun-cuda  gtdbtk   mehmet PD       0:00      1 (Resources)

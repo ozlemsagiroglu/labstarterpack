@@ -1,0 +1,17 @@
+==== job 4821937 started on orfoz042 at Tue Dec  1 09:12:04 +03 2026 ====
+Loading kraken2 database from /arf/scratch/ayse/db/k2_standard ...
+Loading database information... done.
+1250000 sequences (187.50 Mbp) processed in 41.233s (1819.0 Kseq/m, 272.83 Mbp/m).
+  862500 sequences classified (69.00%)
+  387500 sequences unclassified (31.00%)
+[M01] kraken2 finished OK
+Loading kraken2 database from /arf/scratch/ayse/db/k2_standard ...
+Loading database information... done.
+980000 sequences (147.00 Mbp) processed in 33.871s (1736.0 Kseq/m, 260.39 Mbp/m).
+  715400 sequences classified (73.00%)
+  264600 sequences unclassified (27.00%)
+[M02] kraken2 finished OK
+Loading kraken2 database from /arf/scratch/ayse/db/k2_standard ...
+slurmstepd: error: Detected 1 oom_kill event in StepId=4821937.batch. Some of the step tasks have been OOM Killed.
+srun: error: orfoz042: task 0: Out Of Memory
+==== job 4821937 ended at Tue Dec  1 11:27:55 +03 2026 (exit code 137) ====

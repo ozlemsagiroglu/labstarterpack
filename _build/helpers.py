@@ -1,0 +1,159 @@
+"""HTML üretici yardımcıları / HTML builder helpers for the starter pack."""
+import html as _h
+import re
+
+def esc(s):
+    return _h.escape(s, quote=False)
+
+def T(tr, en, tag="span", cls=""):
+    c = f' class="{cls}"' if cls else ""
+    return f'<{tag}{c}><span class="tr">{tr}</span><span class="en">{en}</span></{tag}>'
+
+def P(tr, en):
+    return f'<p class="tr">{tr}</p><p class="en">{en}</p>'
+
+def B(tr, en):
+    """Blok içerik (liste, birden çok paragraf) / block content"""
+    return f'<div class="tr">{tr}</div><div class="en">{en}</div>'
+
+def UL(items):
+    """items: [(tr, en), ...]"""
+    tr = "".join(f"<li>{a}</li>" for a, b in items)
+    en = "".join(f"<li>{b}</li>" for a, b in items)
+    return f'<ul class="tr">{tr}</ul><ul class="en">{en}</ul>'
+
+def OL(items):
+    tr = "".join(f"<li>{a}</li>" for a, b in items)
+    en = "".join(f"<li>{b}</li>" for a, b in items)
+    return f'<ol class="tr">{tr}</ol><ol class="en">{en}</ol>'
+
+def CODE(text):
+    text = text.strip("\n")
+    out = []
+    for line in text.split("\n"):
+        e = esc(line)
+        if line.lstrip().startswith("#") and not line.lstrip().startswith("#!") and not line.lstrip().startswith("#SBATCH"):
+            e = f'<span class="c">{e}</span>'
+        else:
+            # satır sonu yorumları / trailing comments "  # ..."
+            m = re.match(r"^(.*?\S)(\s{2,}#\s.*)$", line)
+            if m and "'" not in m.group(2) and '"' not in m.group(2):
+                e = esc(m.group(1)) + f'<span class="c">{esc(m.group(2))}</span>'
+        out.append(e)
+    body = "\n".join(out).replace("{{REPO}}", '<span data-repo></span>')
+    return f'<div class="code"><pre>{body}</pre></div>'
+
+def TBL(head_tr, head_en, rows):
+    """rows: [(cmd, tr, en)]"""
+    h_tr = "".join(f"<th>{x}</th>" for x in head_tr)
+    h_en = "".join(f"<th>{x}</th>" for x in head_en)
+    r_tr = "".join(f"<tr><td>{esc(c)}</td><td>{a}</td></tr>" for c, a, b in rows)
+    r_en = "".join(f"<tr><td>{esc(c)}</td><td>{b}</td></tr>" for c, a, b in rows)
+    return (f'<div class="tbl tr"><table><thead><tr>{h_tr}</tr></thead><tbody>{r_tr}</tbody></table></div>'
+            f'<div class="tbl en"><table><thead><tr>{h_en}</tr></thead><tbody>{r_en}</tbody></table></div>')
+
+CMD = (["Komut", "Ne yapar"], ["Command", "What it does"])
+
+def CT(rows):
+    return TBL(CMD[0], CMD[1], rows)
+
+def NOTE(tr, en, icon="💡", kind=""):
+    return f'<div class="note {kind}"><span class="i">{icon}</span><span><span class="tr">{tr}</span><span class="en">{en}</span></span></div>'
+
+def MINIS(items):
+    """items: [(title_tr, title_en, body_tr, body_en)]"""
+    s = '<div class="grid2">'
+    for a, b, c, d in items:
+        s += f'<div class="mini"><b>{T(a, b)}</b><span>{T(c, d)}</span></div>'
+    return s + "</div>"
+
+def H4(tr, en):
+    return T(tr, en, "h4")
+
+def LESSON(id_, tr, en, body):
+    return f'<div class="lesson" id="{id_}"><h3>{T(tr, en)}</h3>{body}</div>'
+
+WHERE = {
+    "local": ("💻 kendi terminalin", "💻 your terminal"),
+    "linux": ("🐧 Linux / WSL", "🐧 Linux / WSL"),
+    "python": ("🐍 Python", "🐍 Python"),
+    "r": ("📊 R", "📊 R"),
+    "read": ("👀 çıktıyı oku", "👀 read the output"),
+}
+
+def ALT_RUN(tr, en):
+    return (f'<details class="alt-run"><summary>{T("Kendi bilgisayarında çalıştıramıyor musun?", "Can't run it on your own computer?")}</summary>'
+            f'{B(tr, en)}</details>')
+
+def EX(id_, title_tr, title_en, q_tr, q_en, hint_tr, hint_en, sol_code, where="local",
+       ph=("cevap", "answer"), sol_note=("", ""), alt=None):
+    w = WHERE[where]
+    sol_extra = P(*sol_note) if sol_note[0] else ""
+    alt_html = ALT_RUN(*alt) if alt else ""
+    return f'''<div class="ex" id="{id_}">
+  <div class="bhead"><span class="badge b-ex">{T("Alıştırma", "Exercise")}</span><span class="badge where">{T(*w)}</span><span class="state"></span><h4>{T(title_tr, title_en)}</h4></div>
+  <p class="q">{T(q_tr, q_en)}</p>
+  <div class="ans-row"><input class="pill-input" autocomplete="off" spellcheck="false" data-ph-tr="{ph[0]}" data-ph-en="{ph[1]}"><button class="btn check">{T("Kontrol et", "Check")}</button></div>
+  <div class="fb"></div>
+  <div class="hint"><div class="lbl">{T("İpucu", "Hint")}</div><div class="hint-text">{T(hint_tr, hint_en)}</div></div>
+  <div class="sol"><div class="lbl">{T("Çözüm yolu (cevabın kendisi değil, onu bulduran komut)", "Solution path (the command that finds it, not the answer itself)")}</div>{CODE(sol_code)}{sol_extra}</div>
+  {alt_html}
+</div>'''
+
+QUIZ_DATA = {}
+
+def QUIZ(id_, title_tr, title_en, qs):
+    """qs: [(q_tr, q_en, [(tr,en),...], correct_index, why_tr, why_en)]"""
+    QUIZ_DATA[id_] = qs
+    s = f'<div class="quiz" id="{id_}"><div class="bhead"><span class="badge b-qz">{T("Kısa sınav", "Quiz")}</span><span class="badge where">{T("geçmek için %75", "75% to pass")}</span><span class="state"></span><h4>{T(title_tr, title_en)}</h4></div>'
+    for q_tr, q_en, opts, ci, w_tr, w_en in qs:
+        keys = "abcdef"
+        s += f'<div class="qq" data-a="{keys[ci]}"><p>{T(q_tr, q_en)}</p><div class="opts">'
+        for k, (a, b) in zip(keys, opts):
+            s += f'<button class="opt" data-k="{k}">{T(a, b)}</button>'
+        s += f'</div><div class="why">{T(w_tr, w_en)}</div></div>'
+    return s + "</div>"
+
+def REPLAY(id_, title_tr, title_en, intro_tr, intro_en, steps, term="bash", where="read", alt=None):
+    """steps: [(cmd, output, note_tr, note_en)] veya (cmd, output, note_tr, note_en, prompt)
+    Çıktıda [[...]] işaretli yerler vurgulanır."""
+    s = f'<div class="replay" id="{id_}" data-term="{esc(term)}"><div class="bhead"><span class="badge b-rp">{T("Terminal tekrarı", "Terminal replay")}</span><span class="badge where">{T("çalıştırma yok · örnek çıktı", "nothing to run · example output")}</span><span class="state"></span><h4>{T(title_tr, title_en)}</h4></div>'
+    s += f'<p class="q" style="color:var(--dim);margin:0 0 12px">{T(intro_tr, intro_en)}</p><div class="rp-src">'
+    for st in steps:
+        cmd, out, ntr, nen = st[:4]
+        prompt = st[4] if len(st) > 4 else "$"
+        s += f'<div class="step" data-cmd="{_h.escape(cmd, quote=True)}" data-prompt="{_h.escape(prompt, quote=True)}"><pre>{esc(out)}</pre><div class="tr">{ntr}</div><div class="en">{nen}</div></div>'
+    s += "</div>"
+    if alt:
+        s += ALT_RUN(*alt)
+    return s + "</div>"
+
+def LEVEL(n, id_, *args):
+    """Eski seviye tanımları artık yalnızca parça havuzu: son argüman parça listesi."""
+    return args[-1]
+
+def COURSE(id_, icon, cat, title_tr, title_en, short_tr, short_en, goal_tr, goal_en,
+           time_tr, time_en, level, outcomes, parts, prereq=()):
+    """Bağımsız kurs. level: 1 başlangıç, 2 orta, 3 ileri. prereq: [(course_id, tr, en)]"""
+    lv = {1: ("Başlangıç", "Beginner"), 2: ("Orta", "Intermediate"), 3: ("İleri", "Advanced")}[level]
+    pre = ""
+    if prereq:
+        links = ", ".join(f'<a href="#{c}">{T(a, b)}</a>' for c, a, b in prereq)
+        pre = f'<p class="prereq">{T("Önerilen ön bilgi:", "Suggested background:")} {links}</p>'
+    else:
+        pre = f'<p class="prereq">{T("Ön bilgi gerekmez.", "No background needed.")}</p>'
+    oc = UL(outcomes)
+    return f'''<section class="level" id="{id_}" data-cat="{cat}" data-level="{level}" data-icon="{icon}">
+  <div class="lv-head">
+    <div class="k"><span class="kicon">{icon}</span> {T("KURS", "COURSE")} · <span class="hcount"></span></div>
+    <h2>{T(title_tr, title_en)}</h2>
+    <div class="short" hidden>{T(short_tr, short_en)}</div>
+    <p class="goal">{T(goal_tr, goal_en)}</p>
+    <div class="facts"><span class="tag">⏱ {T(time_tr, time_en)}</span><span class="tag lvl lvl{level}">{T(*lv)}</span></div>
+    {pre}
+    <div class="outcomes"><b>{T("Bu kursun sonunda", "By the end of this course")}</b>{oc}</div>
+    <div class="pbar"><i></i></div>
+  </div>
+  {"".join(parts)}
+  <div class="lv-done"><b>{T("🎉 Kurs tamamlandı!", "🎉 Course complete!")}</b><p style="margin:6px 0 0;color:var(--dim)">{T("İstediğin başka bir kursa geçebilirsin. Mentoruna rapor göndermek için sağ üstteki ilerleme halkasına tıkla.", "Pick any other course you like. To send your mentor a report, click the progress ring at the top right.")}</p></div>
+</section>'''

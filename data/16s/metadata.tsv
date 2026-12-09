@@ -1,0 +1,9 @@
+sample_id	group	sex	age	bmi	antibiotics_6mo	seq_run
+S01	Control	F	34	22.4	no	run1
+S02	Treatment	M	41	27.9	yes	run1
+S03	Treatment	F	29	24.1	no	run1
+S04	Control	M	52	30.2	no	run1
+S05	Control	M	47	23.7	yes	run2
+S06	Treatment	F	38	26.5	no	run2
+S07	Control	F	25	21.8	no	run2
+S08	Treatment	M	56	29.3	yes	run2

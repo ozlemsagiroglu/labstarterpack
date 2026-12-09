@@ -1,0 +1,12 @@
+# Nextflow
+work/
+.nextflow*
+results/
+# Apptainer
+*.sif
+# Python / R
+__pycache__/
+.ipynb_checkpoints/
+.Rhistory
+# kişisel ilerleme dosyaları / personal progress exports
+starterpack-*.json

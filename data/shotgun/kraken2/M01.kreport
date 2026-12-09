@@ -1,0 +1,35 @@
+ 31.00	387500	387500	U	0	unclassified
+ 69.00	862500	3450	R	1	root
+ 68.72	859050	0	R1	131567	  cellular organisms
+ 66.62	832800	127534	D	2	    Bacteria
+ 21.45	268149	12815	P	976	      Bacteroidota
+  9.08	113442	26805	G	816	        Bacteroides
+  4.82	60247	60247	S	820	          Bacteroides uniformis
+  2.11	26390	26390	S	817	          Bacteroides fragilis
+  6.00	74972	18229	G	909656	        Phocaeicola
+  4.54	56743	56743	S	821	          Phocaeicola vulgatus
+  5.35	66920	9786	G	2974251	        Segatella
+  4.57	57134	57134	S	165179	          Segatella copri
+ 12.33	154073	15920	P	1224	      Pseudomonadota
+  6.52	81539	20830	G	570	        Klebsiella
+  4.86	60709	60709	S	573	          Klebsiella pneumoniae
+  4.53	56614	9502	G	561	        Escherichia
+  3.77	47112	47112	S	562	          Escherichia coli
+ 10.43	130354	6559	P	1239	      Bacillota
+  5.12	63979	16536	G	1350	        Enterococcus
+  3.80	47443	47443	S	1351	          Enterococcus faecalis
+  2.76	34476	5645	G	841	        Roseburia
+  2.31	28831	28831	S	166486	          Roseburia intestinalis
+  2.03	25340	4889	G	216851	        Faecalibacterium
+  1.64	20451	20451	S	853	          Faecalibacterium prausnitzii
+  8.91	111336	8309	P	201174	      Actinomycetota
+  8.24	103027	24105	G	1678	        Bifidobacterium
+  5.31	66375	66375	S	216816	          Bifidobacterium longum
+  1.00	12547	12547	S	1680	          Bifidobacterium adolescentis
+  3.31	41354	2317	P	74201	      Verrucomicrobiota
+  3.12	39037	6689	G	239934	        Akkermansia
+  2.59	32348	32348	S	239935	          Akkermansia muciniphila
+  2.10	26250	0	D	2759	    Eukaryota
+  2.10	26250	0	P	7711	      Chordata
+  2.10	26250	0	G	9605	        Homo
+  2.10	26250	26250	S	9606	          Homo sapiens

@@ -1,0 +1,5 @@
+sample_id	group	sequencer
+M01	Control	NovaSeq6000
+M02	Treatment	NovaSeq6000
+M03	Control	NovaSeq6000
+M04	Treatment	NovaSeq6000

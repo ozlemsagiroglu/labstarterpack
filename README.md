@@ -1,0 +1,71 @@
+# Arıkan Lab Starter Pack
+
+A set of self-paced bioinformatics courses for new members of the Arıkan Lab. The material covers the Linux command line, software environments, high-performance computing, workflow managers, and the analysis of 16S rRNA amplicon and shotgun metagenomic data. The content is available in Turkish and English.
+
+Online version: https://ozlemsagiroglu.github.io/labstarterpack/
+
+## Courses
+
+The courses are independent of one another and may be taken in any order. Each course lists the background it assumes.
+
+| Area | Course | Level |
+|---|---|---|
+| Foundations | Setup: preparing your computer | Beginner |
+| | Terminal basics | Beginner |
+| | Text processing and bash scripts | Intermediate |
+| | Git and GitHub | Beginner |
+| Environments and infrastructure | Software environments with conda | Beginner |
+| | Containers: Apptainer | Intermediate |
+| | HPC, Slurm and TRUBA | Intermediate |
+| | Nextflow and nf-core | Advanced |
+| Data analysis | Tables with Python | Beginner |
+| | Microbiome statistics in R | Intermediate |
+| Microbiome analyses | 16S rRNA amplicon analysis | Intermediate |
+| | Shotgun metagenomics | Advanced |
+
+Each course contains reading sections, exercises that are solved in the learner's own terminal, step-by-step terminal replays for analyses too demanding for a personal computer, and a short quiz.
+
+## Usage
+
+Clone the repository and open `index.html` in a web browser:
+
+```bash
+git clone https://github.com/ozlemsagiroglu/labstarterpack.git
+cd labstarterpack
+```
+
+The exercises use the small synthetic dataset in `data/` (approximately 2 MB). All tools required for the exercises can be installed into a single conda environment:
+
+```bash
+conda env create -f envs/starterpack.yml
+```
+
+Progress is stored in the browser's local storage and is therefore specific to one browser on one computer. It can be exported to and imported from a JSON file, and a summary report can be copied, from the progress menu at the top right of the page.
+
+## Repository structure
+
+| Path | Contents |
+|---|---|
+| `index.html` | The course page (generated; do not edit directly) |
+| `data/` | Synthetic exercise data |
+| `workflows/` | A small Nextflow pipeline and an example configuration |
+| `envs/` | Conda environment file |
+| `_build/` | Page sources, data generator and tests |
+
+## Editing the content
+
+The page is generated from the sources in `_build/`. Course structure is defined in `courses.py`; lessons, exercises and replays are defined in `content_a.py`, `content_b.py` and `content_c.py`; exercise answers are listed in `build.py`.
+
+```bash
+cd _build
+python3 build.py        # regenerates ../index.html
+python3 test_page.py    # checks all exercise answers (requires Playwright)
+```
+
+If `gen_data.py` is modified, the exercise answers in `build.py` must be updated accordingly.
+
+## Notes
+
+The data in this repository are synthetic. Outputs shown in the terminal replays are illustrative and were not taken from a single actual run. Queue names, limits and quotas on TRUBA are subject to change; refer to https://docs.truba.gov.tr for current information.
+
+The first version of this material was written by Umur Aslan.

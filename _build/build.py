@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Starter pack derleyicisi / builder.
+İçerik modüllerini şablona yerleştirir, cevapları hash'ler, logoyu gömer.
+Kullanım: python3 build.py  →  repo/index.html
+"""
+import base64, datetime, hashlib, json, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from courses import COURSES, CATS, PATHS, RESOURCES, UNUSED
+
+REPO_URL = "https://github.com/ozlemsagiroglu/labstarterpack.git"
+SITE_URL = "https://ozlemsagiroglu.github.io/labstarterpack/"
+
+# Cevaplar: t = "num" (d ondalık) ya da "text"; birden çok kabul edilen değer olabilir.
+ANS = {
+    "l0_secret":         ("text", ["microbiome-ready"]),
+    "l1_nfiles":         ("num", 0, [16]),
+    "l1_meta_rows":      ("num", 0, [8]),
+    "l1_treat":          ("num", 0, [4]),
+    "l1_s01reads":       ("num", 0, [2140]),
+    "l1_header":         ("text", ["@M05412:118:000000000-LBX7K:1:1101:15360:8452 2:N:0:3", "M05412:118:000000000-LBX7K:1:1101:15360:8452 2:N:0:3"]),
+    "l1_bacteroides":    ("num", 0, [3]),
+    "l2_total_reads":    ("num", 0, [16117]),
+    "l2_min_sample":     ("text", ["S04"]),
+    "l2_md5":            ("text", ["S06_R2.fastq.gz", "S06_R2", "S06_R2.fastq.gz: FAILED"]),
+    "l2_phyla":          ("num", 0, [6]),
+    "l2_short":          ("num", 0, [229]),
+    "l2_sum_s02":        ("num", 0, [15233]),
+    "l3_seqkit":         ("num", 0, [558100]),
+    "l3_apptainer":      ("num", 0, [1724]),
+    "l4_array":          ("text", ["S03"]),
+    "l4_pending_ayse":   ("num", 0, [4]),
+    "l4_exit":           ("num", 0, [137]),
+    "l5_nf_total":       ("num", 0, [14875]),
+    "l6_shannon":        ("num", 2, [2.535158]),
+    "l6_bray":           ("num", 3, [0.4539879]),
+    "l7_filtered_asvs":  ("num", 0, [46]),
+    "l7_min_depth":      ("num", 0, [9755]),
+    "l7_top_genus_treat":("text", ["Streptococcus", "g__Streptococcus"]),
+    "l7_host_m02":       ("num", 2, [18.40]),
+    "l7_top_species_m03":("text", ["Segatella copri", "Segatella_copri", "s__Segatella_copri", "Prevotella copri"]),
+    "l7_akk_m04":        ("num", 0, [90731]),
+    "g_lsfiles":         ("num", 0, [20]),
+    "h_module":          ("text", ["1.21", "apps/samtools/1.21", "samtools/1.21"]),
+}
+
+def norm_text(s):
+    s = s.strip().lower()
+    s = re.sub(r'^["\'`]+|["\'`]+$', "", s)
+    return re.sub(r"\s+", " ", s)
+
+def spec(id_, a):
+    if a[0] == "num":
+        _, d, vals = a
+        norms = [f"{v:.{d}f}" for v in vals]
+        return {"t": "num", "d": d, "s": id_, "h": [hashlib.sha256(f"{id_}|{n}".encode()).hexdigest() for n in norms]}
+    _, vals = a
+    return {"t": "text", "s": id_, "h": [hashlib.sha256(f"{id_}|{norm_text(v)}".encode()).hexdigest() for v in vals]}
+
+def main():
+    print("kullanılmayan parçalar / unused parts:", UNUSED)
+    content = "\n".join(COURSES) + "\n" + RESOURCES
+    ex_ids = re.findall(r'<div class="ex" id="([^"]+)"', content)
+    missing = [i for i in ex_ids if i not in ANS]
+    extra = [i for i in ANS if i not in ex_ids]
+    assert not missing and not extra, (missing, extra)
+    ids = re.findall(r'class="(?:lesson|ex|replay|quiz)" id="([^"]+)"', content)
+    assert len(ids) == len(set(ids)), "duplicate ids"
+    answers = {i: spec(i, ANS[i]) for i in ex_ids}
+    logo = base64.b64encode(open(os.path.join(HERE, "logo_symbol_small.png"), "rb").read()).decode()
+    t = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
+    t = (t.replace("{{CONTENT}}", content)
+          .replace("{{ANSWERS}}", json.dumps(answers, separators=(",", ":")))
+          .replace("{{LOGO_SYMBOL}}", logo)
+          .replace("{{REPO_SSH}}", REPO_URL)
+          .replace("{{SITE_URL}}", SITE_URL)
+          .replace("{{REPO_PAGE}}", REPO_URL[:-4])
+          .replace("{{CATS}}", json.dumps([{"id": c, "tr": a, "en": e} for c, a, e in CATS], ensure_ascii=False))
+          .replace("{{PATHS}}", json.dumps(PATHS, ensure_ascii=False))
+          .replace("{{BUILD_DATE}}", datetime.date.today().strftime("%Y-%m")))
+    assert "{{" not in t.replace("${", ""), re.findall(r"\{\{[A-Z_]+\}\}", t)
+    open(os.path.join(HERE, "..", "index.html"), "w", encoding="utf-8").write(t)
+    print(f"index.html: {len(t)/1024:.0f} KB, {len(ids)} parts, {len(ex_ids)} exercises")
+
+if __name__ == "__main__":
+    main()

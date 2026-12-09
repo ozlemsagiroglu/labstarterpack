@@ -1,0 +1,17 @@
+# Starter pack alıştırmaları için tek ortam / one environment for all starter pack exercises
+#   conda env create -f envs/starterpack.yml
+#   conda activate starterpack
+name: starterpack
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - seqkit=2.14
+  - nextflow
+  - python=3.12
+  - pandas
+  - numpy
+  - matplotlib
+  - jupyterlab
+  - r-base=4.4
+  - r-vegan
