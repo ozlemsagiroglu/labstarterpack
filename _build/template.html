@@ -326,7 +326,7 @@ footer .wrap{display:flex; gap:24px; flex-wrap:wrap; justify-content:space-betwe
     </p>
     <div class="hero-actions">
       <a class="btn" id="startBtn" href="#roadmap"><span class="tr">Kursları gör</span><span class="en">Browse courses</span></a>
-      <a class="btn ghost" href="{{DATA_ZIP}}"><span class="tr">Alıştırma verisi (zip)</span><span class="en">Exercise data (zip)</span></a>
+      <a class="btn ghost" href="starterpack-data.zip" download><span class="tr">Alıştırma verisi (zip)</span><span class="en">Exercise data (zip)</span></a>
     </div>
     <p class="hero-meta"><span class="tr">İlk sürüm: Umur Aslan · Genişletilmiş sürüm {{BUILD_DATE}}</span><span class="en">Original: Umur Aslan · Extended edition {{BUILD_DATE}}</span></p>
   </div>
@@ -383,7 +383,9 @@ const CONFIG = {
 const ANSWERS = {{ANSWERS}};
 const CATS = {{CATS}};
 const PATHS = {{PATHS}};
-const SITE_URL = "{{SITE_URL}}";
+const ONLINE = /^https?:$/.test(location.protocol);
+const SITE_URL = ONLINE ? location.origin + location.pathname.replace(/[^/]*$/, '') : "{{SITE_URL}}";
+const DATA_ZIP = SITE_URL + "starterpack-data.zip";
 
 /* ---------- küçük yardımcılar ---------- */
 const $ = (s, r=document) => r.querySelector(s);
@@ -541,7 +543,7 @@ function askAI(ex){
   const link = SITE_URL + '#' + ex.id;
   const prompt = T(
 `Arıkan Lab biyoinformatik starter pack'ini çalışıyorum ("${lvTitle}" kursu). Sayfa ve alıştırma burada: ${link}
-Alıştırma verisi: ${CONFIG.dataZip}
+Alıştırma verisi: ${DATA_ZIP}
 Lütfen önce sayfadaki ilgili dersi ve alıştırmayı oku. Şu alıştırmada takıldım:
 
 "${q}"
@@ -551,7 +553,7 @@ Lütfen bana öğretmen gibi yardım et: cevabı doğrudan söyleme. Önce hangi
 Benim denediğim komut / aldığım hata:
 `,
 `I'm working through the Arıkan Lab bioinformatics starter pack (the "${lvTitle}" course). The page and exercise are here: ${link}
-The exercise data: ${CONFIG.dataZip}
+The exercise data: ${DATA_ZIP}
 Please read the related lesson and exercise on that page first. I'm stuck on this exercise:
 
 "${q}"
@@ -841,6 +843,7 @@ $('#nameIn').addEventListener('input', e => { load().name = e.target.value; save
   $$('.code pre').forEach(pre => { /* "$ " istemlerini kopyalamada dışla */ });
   initCode(); initTabs(); initLessons(); initExercises(); initReplays(); initQuizzes();
   $$('[data-repo]').forEach(el => el.textContent = CONFIG.repoSsh);
+  $$('[data-zip]').forEach(el => el.textContent = DATA_ZIP);
   buildCards(); setLang(lang());
 })();
 </script>

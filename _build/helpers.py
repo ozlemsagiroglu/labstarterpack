@@ -41,7 +41,7 @@ def _code_one(text, cls=""):
             if m and "'" not in m.group(2) and '"' not in m.group(2):
                 e = esc(m.group(1)) + f'<span class="c">{esc(m.group(2))}</span>'
         out.append(e)
-    body = "\n".join(out).replace("{{REPO}}", '<span data-repo></span>')
+    body = "\n".join(out).replace("{{REPO}}", '<span data-repo></span>').replace("{{DATA_ZIP}}", '<span data-zip>{{DATA_ZIP}}</span>')
     return f'<div class="code{(" " + cls) if cls else ""}"><pre>{body}</pre></div>'
 
 def CODE(text):
