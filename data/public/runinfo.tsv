@@ -1,0 +1,3 @@
+run_accession	sample_alias	library_layout	read_count	base_count
+SRR0000001	stool_A	PAIRED	300	150000
+SRR0000002	stool_B	PAIRED	300	150000

@@ -34,9 +34,9 @@ def _qual_fig():
     yt = "".join(f'<text x="{x0-8}" y="{Y(q)+4}" text-anchor="end">{q}</text>' for q in (0, 10, 20, 30, 40))
     return f'''<figure class="fig"><svg viewBox="0 0 {W} {H-6}" role="img" style="font:11px var(--sans);fill:var(--dim)">
 {bands}{ticks}{yt}
-<polyline points="{curve(r1)}" fill="none" stroke="var(--navy-line, #2b6cb0)" stroke-width="2.5"/>
+<polyline points="{curve(r1)}" fill="none" stroke="var(--fig-a)" stroke-width="2.5"/>
 <polyline points="{curve(r2)}" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
-<text x="{X(60)}" y="{Y(37)-8}" style="fill:var(--navy-line, #2b6cb0);font-weight:600">R1</text>
+<text x="{X(60)}" y="{Y(37)-8}" style="fill:var(--fig-a);font-weight:600">R1</text>
 <text x="{X(268)}" y="{Y(r2(268))+20}" style="fill:var(--orange);font-weight:600">R2</text>
 <text x="{x0+pw/2}" y="{Y(0)+34}" text-anchor="middle">{L("Okumadaki konum (baz)", "Position in read (bp)")}</text>
 <text x="12" y="{y0+ph/2}" transform="rotate(-90 12 {y0+ph/2})" text-anchor="middle">{L("Ortanca kalite (Q)", "Median quality (Q)")}</text>
@@ -272,3 +272,71 @@ QC_QUIZ_Q = [
      [("Koşu başarısız", "The run failed"), ("Normal; R2'yi daha kısa keserek truncLen seç, ama R1 ile örtüşmeyi koru", "Normal; pick a shorter truncLen for R2, but keep the overlap with R1"), ("R2'yi tamamen kullanmamak gerekir", "R2 must not be used at all")], 1,
      "R2'nin daha erken düşmesi Illumina'da olağandır; kesim noktasını okumaların hâlâ birleşebileceği şekilde seçersin.", "R2 dropping earlier is usual on Illumina; you pick cut points so the reads can still be merged."),
 ]
+
+
+# ----------------------------------------------------------------- public archives (SRA / ENA)
+from figs import fig_layouts
+
+QC_PUBLIC = LESSON("qc-public", "Herkese açık veri: NCBI SRA ve ENA'dan indirilen dosyalar", "Public data: files downloaded from NCBI SRA and ENA",
+    P("Yayınlanmış çalışmaların ham verisi NCBI SRA'da ve Avrupa'daki eşi ENA'da durur; ikisi aynı veriyi paylaşır. Bir projenin numarası <code>PRJNA…</code> ya da <code>PRJEB…</code>, örneklerin <code>SAMN…</code>/<code>SAMEA…</code>, tek tek sekanslama koşularınınki <code>SRR…</code>/<code>ERR…</code> ile başlar. İndirdiğin şey koşudur (run), örnek değil; bu ayrım aşağıdaki durumların çoğunu açıklar.",
+      "The raw data of published studies live in NCBI SRA and its European twin ENA; the two share the same data. A project number starts with <code>PRJNA…</code> or <code>PRJEB…</code>, samples with <code>SAMN…</code>/<code>SAMEA…</code>, and individual sequencing runs with <code>SRR…</code>/<code>ERR…</code>. What you download is a run, not a sample; this distinction explains most of the cases below.") +
+    fig_layouts() +
+    H4("Önce koşu bilgisine bak", "Look at the run info first") +
+    P("İndirmeden önce projenin koşu tablosunu al. ENA'da bunun için bir adres var; tarayıcıda da açılır, <code>curl</code> ile de indirilir. <code>library_layout</code> PAIRED mı SINGLE mı, <code>read_count</code> ve <code>base_count</code> ne kadar, aynı <code>sample_alias</code> birden fazla koşuda geçiyor mu: hepsini bu tablodan görürsün.",
+      "Before downloading, get the project's run table. ENA has an address for this; it opens in a browser or downloads with <code>curl</code>. Whether <code>library_layout</code> is PAIRED or SINGLE, how big <code>read_count</code> and <code>base_count</code> are, whether the same <code>sample_alias</code> appears in several runs: you see it all in this table.") +
+    CODE("# PRJEB12345 yerine incelediğin projenin numarasını yaz\ncurl -s \"https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJEB12345&result=read_run&fields=run_accession,sample_alias,library_layout,read_count,base_count,fastq_ftp,fastq_md5\" > runinfo.tsv\ncut -f 1-5 runinfo.tsv | column -t",
+         "# replace PRJEB12345 with the project you're looking at\ncurl -s \"https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJEB12345&result=read_run&fields=run_accession,sample_alias,library_layout,read_count,base_count,fastq_ftp,fastq_md5\" > runinfo.tsv\ncut -f 1-5 runinfo.tsv | column -t") +
+    P("<code>base_count / read_count</code> bir okumanın (eşli veride bir çiftin) ortalama uzunluğunu verir. 2×250 bir koşuda bu 500 civarındadır. Dosyadaki okumalar 250 baz ise iki dosya beklersin; tek dosyada 500 bazlık okumalar görürsen eşler birbirine yapışmış demektir (şekildeki C).",
+      "<code>base_count / read_count</code> gives the average length of a read (of a pair, in paired data). For a 2×250 run it's around 500. If the reads in the files are 250 bases you'd expect two files; if you see 500-base reads in a single file, the mates are glued together (C in the figure).") +
+    H4("İndirmenin iki yolu", "Two ways to download") +
+    UL([("<strong>ENA:</strong> <code>fastq_ftp</code> sütunundaki adresler hazır <code>.fastq.gz</code> dosyalarıdır; <code>wget</code> ile indirilir ve <code>fastq_md5</code> sütunuyla kontrol edilir. Eşli veride <code>_1</code> ve <code>_2</code> dosyaları gelir; bazen eşi olmayan okumalar için ekli olmayan üçüncü bir dosya da olur.", "<strong>ENA:</strong> the addresses in the <code>fastq_ftp</code> column are ready-made <code>.fastq.gz</code> files; download them with <code>wget</code> and check them against the <code>fastq_md5</code> column. Paired data come as <code>_1</code> and <code>_2</code> files; sometimes there's a third file without a suffix for reads that lost their mate."),
+        ("<strong>NCBI:</strong> SRA Toolkit (<code>conda install -c bioconda sra-tools</code>) ile önce <code>prefetch</code>, sonra <code>fasterq-dump</code>. <code>fasterq-dump</code> varsayılan olarak eşli veriyi <code>_1</code>/<code>_2</code> dosyalarına ayırır ve eşi olmayan okumaları üçüncü bir dosyaya yazar.", "<strong>NCBI:</strong> with the SRA Toolkit (<code>conda install -c bioconda sra-tools</code>), first <code>prefetch</code>, then <code>fasterq-dump</code>. By default <code>fasterq-dump</code> splits paired data into <code>_1</code>/<code>_2</code> files and writes reads without a mate to a third file.")]) +
+    CODE("RUN=SRR1234567                                         # indireceğin koşunun numarası\nprefetch $RUN                                          # koşuyu indir\nfasterq-dump --split-3 --threads 4 --outdir fastq $RUN  # FASTQ'ya çevir\ngzip fastq/*.fastq                                          # sıkıştır",
+         "RUN=SRR1234567                                         # the run you want to download\nprefetch $RUN                                          # download the run\nfasterq-dump --split-3 --threads 4 --outdir fastq $RUN  # convert to FASTQ\ngzip fastq/*.fastq                                          # compress") +
+    H4("Karşına çıkabilecek durumlar", "Cases you may run into") +
+    TBL(["Durum", "Nasıl anlarsın, ne yaparsın"], ["Case", "How to tell, what to do"], [
+        ("Bir örnek, birkaç koşu (D)", "Aynı <code>sample_alias</code> birden çok <code>SRR</code>'de geçer; ya da sekanslama merkezinden <code>L001</code>…<code>L004</code> gibi lane dosyaları gelir. Aynı örneğin dosyalarını <code>cat</code> ile birleştir: R1'leri bir dosyaya, R2'leri aynı sırayla başka bir dosyaya. <code>.gz</code> dosyaları açmadan birleştirilebilir.", "The same <code>sample_alias</code> appears in several <code>SRR</code>s, or the facility sends lane files such as <code>L001</code>…<code>L004</code>. Join one sample's files with <code>cat</code>: the R1s into one file and the R2s, in the same order, into another. <code>.gz</code> files can be joined without unpacking.", "One sample, several runs (D)"),
+        ("Eşler sırayla tek dosyada (B, interleaved)", "Dosyada okumalar çift sayıdadır ve art arda gelen iki kaydın adı aynıdır. Dosyayı iki dosyaya ayır (aşağıda).", "The file has an even number of reads, and each two consecutive records share a name. Split it into two files (below).", "Mates alternating in one file (B, interleaved)"),
+        ("Eşler yapışık (C, concatenated)", "Okumalar beklenenin iki katı uzunluktadır. Genelde eski <code>fastq-dump</code> bölme seçeneği verilmeden çalıştırıldığında olur. En iyisi <code>fasterq-dump</code> ile yeniden indirmek; olmuyorsa okumayı ortadan bölmek.", "Reads are twice the expected length. It usually happens when the old <code>fastq-dump</code> is run without a split option. Best to download again with <code>fasterq-dump</code>; if you can't, cut the reads in the middle.", "Mates glued (C, concatenated)"),
+        ("Eşli olduğu hâlde tek dosya", "Bazı çalışmalar eşli veriyi yanlışlıkla SINGLE olarak ya da R1 ve R2'yi ayrı koşular olarak yüklemiştir. Okuma adlarına ve sayılarına bak; R1 ve R2 ayrı koşulardaysa sayıları aynı olmalıdır.", "Some studies uploaded paired data as SINGLE by mistake, or R1 and R2 as separate runs. Look at the read names and counts; if R1 and R2 are separate runs, their counts must match.", "Paired data in a single file"),
+        ("Başlıklar değişmiş", "SRA, Illumina başlığını <code>@SRR0000002.1 1 length=250</code> gibi kendi adıyla değiştirir. Cihaz, lane ve tile bilgisi kaybolur; R1/R2 ayrımını dosya adından (<code>_1</code>/<code>_2</code>) yaparsın.", "SRA replaces the Illumina header with its own name, such as <code>@SRR0000002.1 1 length=250</code>. Instrument, lane and tile information is lost; you tell R1 from R2 by the file name (<code>_1</code>/<code>_2</code>).", "Headers have changed"),
+        ("Kalite skorları sadeleştirilmiş (SRA Lite)", "NCBI bazı veriyi kalite skorları sadeleştirilmiş olarak da sunar: bir okumanın her bazı ya Q30 (<code>?</code>) ya da Q3 (<code>$</code>) olur. Bu dosyalarla DADA2'nin hata modeli ve kaliteye göre kesim anlamını yitirir. Kalite karakterlerine bak; yalnızca <code>?</code> ve <code>$</code> varsa tam kaliteli veriyi (SRA Normalized ya da ENA) indir.", "NCBI also serves some data with simplified quality scores: every base of a read is either Q30 (<code>?</code>) or Q3 (<code>$</code>). With such files DADA2's error model and quality-based trimming lose their meaning. Check the quality characters; if there's only <code>?</code> and <code>$</code>, download the full-quality data (SRA Normalized or ENA).", "Simplified quality scores (SRA Lite)")]) +
+    H4("Dosyaları düzeltmek", "Fixing the files") +
+    P("Alıştırma verisindeki <code>data/public/</code> klasöründe bu durumlardan ikisinin küçük örnekleri var. Önce birleştirme:", "The <code>data/public/</code> folder of the exercise data has small examples of two of these cases. First, joining:") +
+    CODE("cat orn_L001_R1.fastq.gz orn_L002_R1.fastq.gz > orn_R1.fastq.gz     # R1'ler\ncat orn_L001_R2.fastq.gz orn_L002_R2.fastq.gz > orn_R2.fastq.gz     # R2'ler, aynı sırayla",
+         "cat smp_L001_R1.fastq.gz smp_L002_R1.fastq.gz > smp_R1.fastq.gz     # the R1s\ncat smp_L001_R2.fastq.gz smp_L002_R2.fastq.gz > smp_R2.fastq.gz     # the R2s, in the same order") +
+    P("Sırayla dizilmiş (interleaved) bir dosyayı ayırmak için <code>paste - - - - - - - -</code> her 8 satırı (bir çift) tek satırda sekmeyle yan yana koyar. İlk 4 alan R1, son 4 alan R2'dir; <code>tr</code> sekmeleri yeniden satır sonuna çevirir:",
+      "To split an interleaved file, <code>paste - - - - - - - -</code> puts every 8 lines (one pair) side by side on one line, separated by tabs. The first 4 fields are R1 and the last 4 are R2; <code>tr</code> turns the tabs back into line breaks:") +
+    CODE("cd ~/projects/starterpack-data\nzcat data/public/SRR0000002.fastq.gz | paste - - - - - - - - | cut -f 1-4 | tr '\\t' '\\n' | gzip > SRR0000002_1.fastq.gz\nzcat data/public/SRR0000002.fastq.gz | paste - - - - - - - - | cut -f 5-8 | tr '\\t' '\\n' | gzip > SRR0000002_2.fastq.gz") +
+    P("Yapışık okumaları bölmek için her okumanın uzunluğunu bilmen gerekir (koşu tablosundan ya da yayından). awk'taki <code>substr(metin, başlangıç, uzunluk)</code> metnin bir parçasını alır. Dizi ve kalite satırları (2. ve 4. satırlar, yani çift numaralı satırlar) kesilir, diğerleri olduğu gibi yazılır:",
+      "To cut glued reads you need to know each read's length (from the run table or the paper). In awk, <code>substr(text, start, length)</code> takes a piece of the text. The sequence and quality lines (lines 2 and 4, i.e. the even-numbered lines) are cut and the others are written as they are:") +
+    CODE("zcat data/public/SRR0000001.fastq.gz | awk 'NR % 2 == 0 {print substr($0, 1, 250); next} {print}' | gzip > SRR0000001_1.fastq.gz\nzcat data/public/SRR0000001.fastq.gz | awk 'NR % 2 == 0 {print substr($0, 251); next} {print}' | gzip > SRR0000001_2.fastq.gz") +
+    NOTE("Düzeltmeden sonra iki şeyi kontrol et: R1 ve R2'deki okuma sayıları eşit mi, ve iki dosyanın ilk okumalarının adları aynı mı. Sonra FastQC'yi düzeltilmiş dosyalar üzerinde çalıştır.",
+         "After fixing, check two things: are the read counts in R1 and R2 equal, and do the first reads of both files have the same name? Then run FastQC on the fixed files.", "✅"))
+
+QC_EX_SRA_LEN = EX("sra_len", "Yapışık mı?", "Glued together?",
+    "<code>data/public/SRR0000001.fastq.gz</code> dosyasındaki okumalar kaç baz uzunluğunda? <code>data/public/runinfo.tsv</code>'deki bilgilerle karşılaştır.",
+    "How many bases long are the reads in <code>data/public/SRR0000001.fastq.gz</code>? Compare with the information in <code>data/public/runinfo.tsv</code>.",
+    "Dizi satırları her 4 satırın 2.'sidir; awk'ta <code>length($0)</code> satırın uzunluğunu verir.",
+    "Sequence lines are the 2nd of every 4 lines; in awk <code>length($0)</code> gives the length of the line.",
+    "zcat data/public/SRR0000001.fastq.gz | awk 'NR % 4 == 2 {print length($0)}' | sort | uniq -c\ncat data/public/runinfo.tsv",
+    ph=("baz sayısı", "number of bases"),
+    sol_note=("Koşu tablosu bu koşunun PAIRED olduğunu söylüyor ve <code>base_count / read_count</code> = 500. Eşli bir koşuda tek dosyada 500 bazlık okumalar, R1 ve R2'nin uç uca yapıştığını gösterir.",
+              "The run table says this run is PAIRED and <code>base_count / read_count</code> = 500. In a paired run, 500-base reads in one file show that R1 and R2 were glued end to end."))
+
+QC_EX_SRA_PAIRS = EX("sra_pairs", "Sırayla dizilmiş eşler", "Interleaved mates",
+    "<code>data/public/SRR0000002.fastq.gz</code> dosyasında R1 ve R2 sırayla tek dosyada. Dosyada kaç okuma <strong>çifti</strong> var?",
+    "In <code>data/public/SRR0000002.fastq.gz</code>, R1 and R2 alternate in one file. How many read <strong>pairs</strong> are in the file?",
+    "Bir çift 8 satırdır.", "One pair is 8 lines.",
+    "echo $(( $(zcat data/public/SRR0000002.fastq.gz | wc -l) / 8 ))",
+    ph=("sayı", "number"))
+
+QC_EX_SRA_QUAL = EX("sra_qual", "Sadeleştirilmiş kalite", "Simplified quality",
+    "Aynı dosyanın kalite satırlarında kaç <strong>farklı</strong> karakter var?",
+    "How many <strong>different</strong> characters appear on the quality lines of the same file?",
+    "Kalite satırları her 4 satırın 4.'südür. Terminalde <code>fold -w1</code> satırları tek karakterlere böler.",
+    "Quality lines are the 4th of every 4 lines. <code>fold -w1</code> splits lines into single characters.",
+    "zcat data/public/SRR0000002.fastq.gz | awk 'NR % 4 == 0' | fold -w1 | sort | uniq -c",
+    ph=("sayı", "number"),
+    sol_note=("Yalnızca <code>?</code> (Q30) ve <code>$</code> (Q3) var: bu bir SRA Lite dosyası. Her okumanın bütün bazları aynı kaliteyi taşıyor. Kaliteye dayanan adımlar için tam kaliteli dosyayı indirmen gerekir.",
+              "Only <code>?</code> (Q30) and <code>$</code> (Q3): this is an SRA Lite file. Every base of a read carries the same quality. For quality-based steps you need to download the full-quality file."))

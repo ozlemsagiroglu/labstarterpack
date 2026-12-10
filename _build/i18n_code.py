@@ -3,6 +3,8 @@
 """
 
 PAIRS = [
+    ('indir="${1:-', 'reads_dir="${1:-'),
+    ('"$indir"/', '"$reads_dir"/'),
     ("[[ -d klasor ]]", "[[ -d folder ]]"),
     ("# uzun dosya adını bir değişkende tut", "# keep the long file name in a variable"),
     ("# önceki alıştırmanın kodunun devamı (counts, tax, filt tanımlı)", "# continues the previous exercise's code (counts, tax, filt defined)"),

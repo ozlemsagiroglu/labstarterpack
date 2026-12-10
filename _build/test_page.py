@@ -9,7 +9,7 @@ ANSWERS = {
  "l2_total_reads":"16,117","l2_min_sample":"s04","l2_md5":"S06_R2.fastq.gz","l2_phyla":"6","l2_short":"229","l2_sum_s02":"15233",
  "l3_seqkit":"558,100","l3_apptainer":"1724","l4_array":"S03","l4_pending_ayse":"4","l4_exit":"137","l5_nf_total":"14875",
  "l6_shannon":"2.535","l6_bray":"0,454","l7_filtered_asvs":"46","l7_min_depth":"9755","l7_top_genus_treat":"Streptococcus",
- "l7_host_m02":"18.4","l7_top_species_m03":"Segatella copri","l7_akk_m04":"90731","g_status":"M","g_ignore":"18","g_merge":"3","p_age":"4","p_filter":"2","r_bmi":"26,95","h_module":"1.21","qc_lowest":"P07","qc_mismatch":"P09","qc_adapter":"4","qc_gc":"M02"}
+ "l7_host_m02":"18.4","l7_top_species_m03":"Segatella copri","l7_akk_m04":"90731","g_status":"M","g_ignore":"18","g_merge":"3","p_age":"4","p_filter":"2","r_bmi":"26,95","h_module":"1.21","qc_lowest":"P07","qc_mismatch":"P09","qc_adapter":"4","qc_gc":"M02","sra_len":"500","sra_pairs":"300","sra_qual":"2"}
 
 async def main():
     async with async_playwright() as p:

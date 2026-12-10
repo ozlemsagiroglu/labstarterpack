@@ -54,7 +54,7 @@ Progress is stored in the browser's local storage and is therefore specific to o
 
 ## Editing the content
 
-The page is generated from the sources in `_build/`. Course structure is defined in `courses.py`; lessons, exercises and replays are defined in `content_a.py`, `content_b.py`, `content_c.py` and the `lessons_*.py` files; exercise answers are listed in `build.py`; English versions of code blocks are produced from the translation table in `i18n_code.py`.
+The page is generated from the sources in `_build/`. Course structure is defined in `courses.py`; lessons, exercises and replays are defined in `content_a.py`, `content_b.py`, `content_c.py` and the `lessons_*.py` files; figures are drawn in `figs.py`; exercise answers are listed in `build.py`; English versions of code blocks are produced from the translation table in `i18n_code.py`.
 
 ```bash
 cd _build

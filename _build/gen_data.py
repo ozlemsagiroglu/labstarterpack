@@ -325,6 +325,34 @@ for smp, (n, gc) in shot.items():
                            qrng.uniform(78, 92), st))
 w("qc/shotgun_multiqc_fastqc.txt", "\t".join(QC_COLS) + "\n" + "".join("\t".join(x) + "\n" for x in rows))
 
+
+# ---------------------------------------------------------------- public-archive style files (SRA/ENA)
+srng = random.Random(11)
+def sra_gz(path, text):
+    p = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with gzip.GzipFile(p, "wb", mtime=0) as f:
+        f.write(text.encode())
+def rseq(n):
+    return "".join(srng.choice("ACGT") for _ in range(n))
+def rqual(n):
+    return "".join("F" if srng.random() > 0.12 else srng.choice(",:") for _ in range(n))
+# 1) R1 and R2 glued together into one 500 bp "spot" (old fastq-dump without --split-*)
+out = []
+for i in range(1, 301):
+    out.append(f"@SRR0000001.{i} {i} length=500\n{rseq(500)}\n+SRR0000001.{i} {i} length=500\n{rqual(250) + rqual(250)}\n")
+sra_gz("public/SRR0000001.fastq.gz", "".join(out))
+# 2) interleaved mates in one file, SRA Lite qualities (? = Q30 pass, $ = Q3 reject)
+out = []
+for i in range(1, 301):
+    q = "?" if srng.random() > 0.06 else "$"
+    for m in (1, 2):
+        out.append(f"@SRR0000002.{i} {i} length=250\n{rseq(250)}\n+SRR0000002.{i} {i} length=250\n{q * 250}\n")
+sra_gz("public/SRR0000002.fastq.gz", "".join(out))
+w("public/runinfo.tsv", "run_accession\tsample_alias\tlibrary_layout\tread_count\tbase_count\n"
+  "SRR0000001\tstool_A\tPAIRED\t300\t150000\n"
+  "SRR0000002\tstool_B\tPAIRED\t300\t150000\n")
+
 # ---------------------------------------------------------------- first-step file
 w("README_FIRST.txt", """Hoş geldin! / Welcome!
 

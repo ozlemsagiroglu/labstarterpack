@@ -8,8 +8,10 @@ from content_b import LEVELS_B
 from content_c import LEVELS_C
 from helpers import QUIZ_DATA
 from lessons_git import GIT_LESSONS, GIT_QUIZ_Q
-from lessons_qc import QC_FASTQ, QC_RUN, QC_MODULES, QC_MULTIQC, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC, QC_QUIZ_Q
-from lessons_data import PY_BASICS, PY_EX_AGE, PD_INTRO, PD_EX, R_BASICS, R_EX_BMI, R_QUIZ_EXTRA, PY_QUIZ_EXTRA, R_QUIZ_DF, R_QUIZ_LIB
+from figs import fig_rstudio, fig_fastq, fig_multiqc, fig_cluster, fig_git_areas, fig_git_branch, fig_nextflow, fig_16s, fig_shotgun
+FIG_RSTUDIO = fig_rstudio()
+from lessons_qc import QC_PUBLIC, QC_EX_SRA_LEN, QC_EX_SRA_PAIRS, QC_EX_SRA_QUAL, QC_FASTQ, QC_RUN, QC_MODULES, QC_MULTIQC, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC, QC_QUIZ_Q
+from lessons_data import PY_BASICS, PY_EX_AGE, PD_INTRO, PD_EX, R_BASICS, R_EX_BMI, R_QUIZ_EXTRA, PY_QUIZ_EXTRA, R_QUIZ_DF, R_QUIZ_LIB, R_QUIZ_PROJ
 
 POOL = {}
 for lv in LEVELS_A + LEVELS_B + LEVELS_C:
@@ -113,15 +115,50 @@ PY_SETUP = LESSON("p-setup", "Ortam ve editör", "Environment and editor",
     NOTE("Alfa ve beta çeşitlilik kavramları <a href='#course-r'>R kursunda</a> anlatılıyor. Bu kursta Python'u tabloları okumak, dönüştürmek ve hızlı hesaplamalar için kullanıyoruz.",
          "Alpha and beta diversity concepts are explained in the <a href='#course-r'>R course</a>. Here we use Python to read, reshape and quickly compute on tables.", "🔗"))
 
-R_SETUP = LESSON("r-setup", "R ortamı ve iyi alışkanlıklar", "The R environment and good habits",
+R_STUDIO = LESSON("r-studio", "R ve RStudio'yu kurmak, RStudio'yu tanımak", "Installing R and RStudio, getting to know RStudio",
+    P("R'ı kullanmanın en yaygın yolu <strong>RStudio</strong>: R'ı bir pencerede kod editörü, konsol, grafikler ve dosyalarla birlikte sunan ücretsiz bir uygulama. Terminal gerektirmez. RStudio R'ın kendisi değildir, onu kullanmanın bir arayüzüdür; bu yüzden önce R'ı, sonra RStudio'yu kurarsın.",
+      "The most common way to use R is <strong>RStudio</strong>: a free application that puts R in one window together with a code editor, console, plots and files. It doesn't need the terminal. RStudio isn't R itself but an interface to it, so you install R first and RStudio second.") +
+    OL([("<strong>R:</strong> <a href='https://cran.r-project.org' target='_blank'>cran.r-project.org</a> adresinden işletim sistemine uygun olanı indir. Windows'ta <em>Download R for Windows → base</em>. macOS'ta M1 ve sonrası Apple işlemcili bir Mac için <em>arm64</em>, Intel işlemcili bir Mac için <em>x86_64</em> sürümünü seç (hangisi olduğunu  → <em>Bu Mac Hakkında</em> gösterir). Kurulumda varsayılan ayarlar uygundur.",
+         "<strong>R:</strong> download the right one for your system from <a href='https://cran.r-project.org' target='_blank'>cran.r-project.org</a>. On Windows, <em>Download R for Windows → base</em>. On macOS pick <em>arm64</em> for an Apple-chip Mac (M1 and later) or <em>x86_64</em> for an Intel Mac ( → <em>About This Mac</em> tells you which). The default installer settings are fine."),
+        ("<strong>RStudio Desktop:</strong> <a href='https://posit.co/download/rstudio-desktop/' target='_blank'>posit.co/download/rstudio-desktop</a> adresinden ücretsiz sürümü indirip kur. Açtığında kurduğun R'ı kendisi bulur.",
+         "<strong>RStudio Desktop:</strong> download and install the free version from <a href='https://posit.co/download/rstudio-desktop/' target='_blank'>posit.co/download/rstudio-desktop</a>. When it opens it finds the R you installed by itself."),
+        ("<strong>Alıştırma verisi:</strong> Bu sayfanın üstündeki <em>Veriyi indir</em> düğmesiyle zip dosyasını indir ve aç (Windows'ta sağ tık → <em>Tümünü ayıkla</em>; macOS'ta çift tık). Açılan <code>starterpack-data</code> klasörünü Belgeler gibi kolay bulacağın bir yere koy.",
+         "<strong>Exercise data:</strong> download the zip with the <em>Download data</em> button at the top of this page and unpack it (on Windows right-click → <em>Extract All</em>; on macOS double-click). Put the resulting <code>starterpack-data</code> folder somewhere easy to find, such as Documents.")]) +
+    H4("Ekranı tanımak", "Getting to know the screen") +
+    FIG_RSTUDIO +
+    TBL(["Kısayol", "Ne yapar"], ["Shortcut", "What it does"], [
+        ("Ctrl+Enter", "İmlecin olduğu satırı ya da seçili kodu konsolda çalıştırır (macOS'ta Cmd+Enter)", "Runs the current line or the selected code in the console (Cmd+Enter on macOS)", "Ctrl+Enter"),
+        ("Ctrl+Shift+Enter", "Bütün betiği baştan sona çalıştırır", "Runs the whole script from top to bottom", "Ctrl+Shift+Enter"),
+        ("Ctrl+Shift+N", "Yeni bir R betiği açar (File → New File → R Script)", "Opens a new R script (File → New File → R Script)", "Ctrl+Shift+N"),
+        ("Tab", "Fonksiyon, nesne ya da dosya adını tamamlar", "Completes a function, object or file name", "Tab"),
+        ("?vegdist", "Bir fonksiyonun yardım sayfasını sağ alt bölmede açar", "Opens a function's help page in the bottom-right pane", "?vegdist"),
+        ("Ctrl+L", "Konsolu temizler", "Clears the console", "Ctrl+L")]) +
+    P("Kodu doğrudan konsola da yazabilirsin, ama denediğin her şeyi Kaynak bölmesindeki bir betik dosyasına yazıp oradan çalıştırma alışkanlığı edin. Böylece ertesi gün ne yaptığını ve hangi sırayla yaptığını bilirsin.",
+      "You can type code straight into the console, but get used to writing everything you try into a script file in the Source pane and running it from there. That way you know the next day what you did and in which order.") +
+    H4("Proje: çalışma klasörünü bir kez ayarlamak", "Project: setting the working folder once") +
+    P("Alıştırmalardaki <code>data/16s/metadata.tsv</code> gibi yollar, R'ın çalışma klasörüne göre okunur. Bunu her seferinde <code>setwd()</code> ile ayarlamak yerine bir <strong>RStudio projesi</strong> oluştur: <em>File → New Project → Existing Directory</em> ile <code>starterpack-data</code> klasörünü seç. Klasöre <code>starterpack-data.Rproj</code> dosyası eklenir; bundan sonra o dosyaya çift tıklayarak açtığında çalışma klasörü kendiliğinden doğru olur. Konsolda <code>getwd()</code> yazıp kontrol edebilirsin.",
+      "Paths in the exercises such as <code>data/16s/metadata.tsv</code> are read relative to R's working folder. Instead of setting it with <code>setwd()</code> every time, create an <strong>RStudio project</strong>: <em>File → New Project → Existing Directory</em> and pick the <code>starterpack-data</code> folder. A <code>starterpack-data.Rproj</code> file is added to the folder; from then on, opening it with a double-click sets the working folder correctly by itself. Check with <code>getwd()</code> in the console.") +
+    H4("Önerilen iki ayar", "Two recommended settings") +
+    P("<em>Tools → Global Options → General</em> altında <em>Restore .RData into workspace at startup</em> kutusunu kaldır ve <em>Save workspace to .RData on exit</em> seçeneğini <em>Never</em> yap. Böylece her oturum temiz başlar ve bir sonucun, betikte yazmayan eski bir nesneye bağlı olması engellenir.",
+      "Under <em>Tools → Global Options → General</em>, untick <em>Restore .RData into workspace at startup</em> and set <em>Save workspace to .RData on exit</em> to <em>Never</em>. Every session then starts clean, and no result can depend on an old object that isn't in your script.") +
+    H4("Paket kurmak", "Installing packages") +
+    P("CRAN'daki paketler (ör. vegan, tidyverse) sağ alt bölmedeki <em>Packages → Install</em> ile ya da konsoldan <code>install.packages()</code> ile kurulur. phyloseq ve DADA2 gibi biyoinformatik paketleri <strong>Bioconductor</strong>'dadır ve <code>BiocManager</code> ile kurulur. Kurulum bir kez yapılır; her oturumda <code>library()</code> ile yüklenir.",
+      "CRAN packages (e.g. vegan, tidyverse) install from <em>Packages → Install</em> in the bottom-right pane or with <code>install.packages()</code> in the console. Bioinformatics packages such as phyloseq and DADA2 live on <strong>Bioconductor</strong> and install with <code>BiocManager</code>. Installation happens once; loading with <code>library()</code> happens every session.") +
+    CODE('install.packages(c("vegan", "tidyverse"))\ninstall.packages("BiocManager")\nBiocManager::install(c("phyloseq", "dada2"))\nlibrary(vegan)          # her oturumda',
+         'install.packages(c("vegan", "tidyverse"))\ninstall.packages("BiocManager")\nBiocManager::install(c("phyloseq", "dada2"))\nlibrary(vegan)          # every session') +
+    NOTE("Windows'ta WSL de kullanıyorsan: RStudio Windows tarafında çalışır ve Windows klasörlerini görür. En kolayı, alıştırma verisini yukarıdaki gibi Windows'a ayrıca indirmektir.",
+         "If you also use WSL on Windows: RStudio runs on the Windows side and sees Windows folders. The easiest is to download the exercise data to Windows separately, as above.", "🪟"))
+
+R_SETUP = LESSON("r-setup", "Terminalden R (conda) ve iyi alışkanlıklar", "R from the terminal (conda) and good habits",
+    NOTE("RStudio kullanıyorsan conda kısmını atlayabilirsin; sondaki iyi alışkanlıklar listesi herkes için geçerli.", "If you use RStudio you can skip the conda part; the list of good habits at the end applies to everyone.", "↪") +
     P("Mikrobiyom istatistiği ve grafikleri için R'da yaygın kullanılan paketler: <strong>DADA2</strong>, <strong>phyloseq</strong>, <strong>vegan</strong>, <strong>microViz</strong> ve <strong>MaAsLin2</strong>. Hepsi conda ile kurulabilir:",
       "Widely used R packages for microbiome statistics and plots: <strong>DADA2</strong>, <strong>phyloseq</strong>, <strong>vegan</strong>, <strong>microViz</strong> and <strong>MaAsLin2</strong>. All install via conda:") +
     CODE("conda create -n rmicro -c conda-forge -c bioconda \\\n    r-base=4.4 r-tidyverse r-vegan bioconductor-phyloseq bioconductor-dada2 bioconductor-maaslin2 -y\n# microViz: R içinde\n# install.packages(\"microViz\", repos = c(davidbarnett = \"https://david-barnett.r-universe.dev\", getOption(\"repos\")))") +
     P("Ortamı açıp R'ı alıştırma klasöründen başlat:", "Activate the environment and start R from the exercise folder:") +
     CODE("conda activate rmicro\ncd ~/projects/starterpack-data\nR                  # R konsolu açılır; çıkmak için q()",
          "conda activate rmicro\ncd ~/projects/starterpack-data\nR                  # the R console opens; leave with q()") +
-    P("Terminal kullanmak istemiyorsan R'ı <a href='https://cran.r-project.org' target='_blank'>CRAN</a>'dan, RStudio'yu <a href='https://posit.co/download/rstudio-desktop/' target='_blank'>Posit</a>'in sitesinden kurup paketleri R içinden yükleyebilirsin (aşağıdaki \"Paketler\" kısmı). Hangi yolu seçersen seç, R'ın çalışma klasörü alıştırma klasörü olmalı: <code>getwd()</code> nerede olduğunu gösterir, <code>setwd(\"~/projects/starterpack-data\")</code> oraya geçirir. RStudio'da aynı işi <em>Session → Set Working Directory</em> menüsü yapar.",
-      "If you'd rather not use the terminal, install R from <a href='https://cran.r-project.org' target='_blank'>CRAN</a> and RStudio from <a href='https://posit.co/download/rstudio-desktop/' target='_blank'>Posit</a>, then install packages from inside R (see \"Packages\" below). Either way, R's working folder must be the exercise folder: <code>getwd()</code> shows where you are and <code>setwd(\"~/projects/starterpack-data\")</code> moves there. In RStudio, <em>Session → Set Working Directory</em> does the same.") +
+    P("Hangi yolu seçersen seç, R'ın çalışma klasörü alıştırma klasörü olmalı: <code>getwd()</code> nerede olduğunu gösterir, <code>setwd(\"~/projects/starterpack-data\")</code> oraya geçirir. RStudio'da aynı işi <em>Session → Set Working Directory</em> menüsü yapar.",
+      "Either way, R's working folder must be the exercise folder: <code>getwd()</code> shows where you are and <code>setwd(\"~/projects/starterpack-data\")</code> moves there. In RStudio, <em>Session → Set Working Directory</em> does the same.") +
     UL([("<strong>Yolları sabit yazma.</strong> <code>D:\\okul\\...</code> gibi bir yol yalnızca senin bilgisayarında çalışır. Betiğin başında tek bir <code>base_dir</code> tanımla ve onu komut satırından da verilebilir yap: <code>args &lt;- commandArgs(trailingOnly = TRUE); base_dir &lt;- if (length(args)) args[1] else \".\"</code>. Böylece aynı betik başka bir bilgisayarda ve TRUBA'da da çalışır.", "<strong>Don't hard-code paths.</strong> A path like <code>D:\\school\\...</code> works only on your machine. Define one <code>base_dir</code> at the top and let it come from the command line: <code>args &lt;- commandArgs(trailingOnly = TRUE); base_dir &lt;- if (length(args)) args[1] else \".\"</code>. Then the same script runs on another computer and on TRUBA."),
         ("Windows'ta R kullanmak sorun değil; ama DADA2 gibi ağır adımlarda <code>multithread=TRUE</code> Windows'ta çalışmaz. Ağır kısmı WSL'de ya da TRUBA'da, grafik kısmını istediğin yerde yap.", "R on Windows is fine, but <code>multithread=TRUE</code> doesn't work on Windows for heavy steps like DADA2. Run the heavy part in WSL or on TRUBA, and the plotting wherever you like."),
         ("Betiği <code>Rscript analiz.R /veri/yolu</code> ile çalıştırılabilir tut; sonuna <code>sessionInfo()</code> çıktısını bir dosyaya yaz. Paket sürümleri makale için gerekecek.", "Keep the script runnable as <code>Rscript analysis.R /data/path</code> and write <code>sessionInfo()</code> to a file at the end. You'll need package versions for the paper."),
@@ -407,26 +444,28 @@ COURSES = [
    [PY_SETUP, PY_BASICS, PY_EX_AGE, PD_INTRO, PD_EX] + take("l6-python", "l6_shannon") + [QZ("qp", "Python sınavı", "Python quiz", [PY_QUIZ_EXTRA, "pyrel", "pyzero", ("q6", 0)])],
    prereq=[("course-terminal", "Terminal temelleri", "Terminal basics"), ("course-conda", "conda (kurulum için)", "conda (for installing)")]),
  COURSE("course-r", "📊", "data", "R temelleri", "R basics",
-   "R'ı kurmak ve başlatmak, vektörler, data.frame, tablo okuma, paketler.", "Installing and starting R, vectors, data frames, reading tables, packages.",
+   "R ve RStudio kurulumu, RStudio ekranı, projeler, vektörler, data.frame, tablo okuma, paketler.", "Installing R and RStudio, the RStudio screen, projects, vectors, data frames, reading tables, packages.",
    "R'ı ilk kez kullanan biri için dilin temelleri. Mikrobiyom istatistiği (çeşitlilik, PERMANOVA) bu temellerin üzerine 16S kursunda anlatılıyor.",
    "Language basics for someone using R for the first time. Microbiome statistics (diversity, PERMANOVA) build on these in the 16S course.",
-   "2–3 saat", "2–3 hours", 1,
-   [("R'ı alıştırma klasöründe başlatıp bir tabloyu okumak", "start R in the exercise folder and read a table"),
+   "3–4 saat", "3–4 hours", 1,
+   [("R ve RStudio'yu kurup RStudio'nun bölmelerini tanımak", "install R and RStudio and know RStudio's panes"),
+    ("bir RStudio projesi açıp alıştırma klasöründe bir tabloyu okumak", "open an RStudio project and read a table in the exercise folder"),
     ("vektör ve data.frame ile çalışıp tablodan değer seçmek", "work with vectors and data frames and pick values from a table"),
     ("paket kurup her oturumda yüklemek", "install packages and load them in each session")],
-   [R_SETUP, R_BASICS, R_EX_BMI] + [QZ("qr", "R sınavı", "R quiz", [R_QUIZ_EXTRA, R_QUIZ_DF, R_QUIZ_LIB])],
-   prereq=[("course-terminal", "Terminal temelleri (ya da RStudio)", "Terminal basics (or RStudio)")]),
+   [R_STUDIO, R_SETUP, R_BASICS, R_EX_BMI] + [QZ("qr", "R sınavı", "R quiz", [R_QUIZ_EXTRA, R_QUIZ_DF, R_QUIZ_LIB, R_QUIZ_PROJ])],
+   prereq=[]),
  COURSE("course-qc", "🔎", "micro", "Ham veri ve kalite kontrolü", "Raw data and quality control",
-   "FASTQ biçimi, FastQC ve MultiQC raporları; 16S ve shotgun'da neyin normal olduğu.", "The FASTQ format, FastQC and MultiQC reports; what's normal in 16S and shotgun data.",
+   "FASTQ biçimi, SRA/ENA'dan veri indirmek, FastQC ve MultiQC raporları; 16S ve shotgun'da neyin normal olduğu.", "The FASTQ format, downloading from SRA/ENA, FastQC and MultiQC reports; what's normal in 16S and shotgun data.",
    "Sekanslama merkezinden gelen dosyaları tanımak, kalite raporlarını okumak ve hangi uyarının gerçekten sorun olduğuna karar vermek.",
    "Get to know the files from the sequencing facility, read quality reports, and decide which warnings are real problems.",
-   "2–3 saat", "2–3 hours", 2,
+   "3–4 saat", "3–4 hours", 2,
    [("bir FASTQ başlığını ve kalite satırını okumak", "read a FASTQ header and quality line"),
     ("R1 ve R2 dosyalarının eşleştiğini kontrol etmek", "check that R1 and R2 files match"),
+    ("NCBI SRA ya da ENA'dan inen dosyaların biçimini tanıyıp düzeltmek", "recognise and fix the layout of files from NCBI SRA or ENA"),
     ("FastQC ve MultiQC'yi çalıştırıp raporlarını açmak", "run FastQC and MultiQC and open their reports"),
     ("amplikon ve shotgun verisinde hangi FastQC uyarılarının normal olduğunu ayırt etmek", "tell which FastQC warnings are normal for amplicon and shotgun data"),
     ("MultiQC tablosunda sorunlu örnekleri bulmak", "find problem samples in a MultiQC table")],
-   [QC_FASTQ, QC_RUN, QC_MODULES, QC_MULTIQC, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC,
+   [QC_FASTQ, QC_PUBLIC, QC_EX_SRA_LEN, QC_EX_SRA_PAIRS, QC_EX_SRA_QUAL, QC_RUN, QC_MODULES, QC_MULTIQC, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC,
     QZ("qqc", "Kalite kontrol sınavı", "Quality control quiz", QC_QUIZ_Q)],
    prereq=[("course-terminal", "Terminal temelleri", "Terminal basics"), ("course-text", "Metin işleme (awk, cut)", "Text processing (awk, cut)")]),
  COURSE("course-16s", "🧬", "micro", "16S rRNA amplikon analizi", "16S rRNA amplicon analysis",
@@ -455,6 +494,19 @@ COURSES = [
    [QZ("qs", "Shotgun sınavı", "Shotgun quiz", [("q7", 2), ("q7", 4), "krakmeta"])],
    prereq=[("course-qc", "Ham veri ve kalite kontrolü", "Raw data and quality control"), ("course-text", "Metin işleme", "Text processing"), ("course-hpc", "HPC (gerçek veri için)", "HPC (for real data)")]),
 ]
+
+def _inject(html, lid, fig):
+    i = html.find(f'<div class="lesson" id="{lid}">')
+    if i < 0:
+        return html
+    j = html.find('<p class="en">', i)
+    k = html.find('</p>', j) + 4
+    return html[:k] + fig + html[k:]
+
+FIGS = {"qc-fastq": fig_fastq(), "qc-multiqc": fig_multiqc(), "l4-concepts": fig_cluster(), "g-first": fig_git_areas(),
+        "g-branch": fig_git_branch(), "l5-install": fig_nextflow(), "l7-16s": fig_16s(), "l7-shotgun": fig_shotgun()}
+for _lid, _fig in FIGS.items():
+    COURSES = [_inject(c_, _lid, _fig) for c_ in COURSES]
 
 # "Ne yapacaksın?" yolları / learning paths
 PATHS = [
