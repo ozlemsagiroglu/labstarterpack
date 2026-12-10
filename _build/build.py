@@ -96,6 +96,10 @@ def main():
           .replace("{{BUILD_DATE}}", datetime.date.today().strftime("%Y-%m")))
     assert "{{" not in t.replace("${", ""), re.findall(r"\{\{[A-Z_]+\}\}", t)
     open(os.path.join(OUT_DIR, "index.html"), "w", encoding="utf-8").write(t)
+    import shutil
+    src_img = os.path.join(HERE, "img")
+    if os.path.isdir(src_img):
+        shutil.copytree(src_img, os.path.join(OUT_DIR, "img"), dirs_exist_ok=True)
     print(f"index.html: {len(t)/1024:.0f} KB, {len(ids)} parts, {len(ex_ids)} exercises")
 
 def make_zip():

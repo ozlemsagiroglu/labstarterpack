@@ -285,6 +285,12 @@ section.level{padding-top:40px; margin-bottom:40px; scroll-margin-top:70px;}
 .fig figcaption{font-size:13px; color:var(--dim); line-height:1.5; margin-top:8px;}
 .tbl table.t3 td:first-child{font-family:var(--mono); font-size:12.5px; white-space:nowrap;}
 .tbl table.t3 td{vertical-align:top; font-family:var(--sans);}
+.shotfig img{width:100%; height:auto; display:block; border-radius:8px; border:1px solid var(--line); margin:0 auto; background:#fff;}
+.shotfig .pair{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+@media (max-width:700px){.shotfig .pair{grid-template-columns:1fr;}}
+.shotfig .pairlab{font-size:12.5px; font-weight:600; color:var(--text); margin:0 0 6px;}
+.shot{position:relative;}
+.shot .pin{position:absolute; transform:translate(-50%,-50%); width:30px; height:30px; border-radius:50%; background:var(--orange); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.35); font-size:15px;}
 .howto{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:6px 0 26px;}
 .howto>div{display:flex; gap:10px; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.5;}
 .howto b{flex:0 0 26px; height:26px; border-radius:50%; background:var(--orange); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px;}

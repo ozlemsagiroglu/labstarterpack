@@ -9,8 +9,9 @@ from content_c import LEVELS_C
 from helpers import QUIZ_DATA
 from lessons_git import GIT_LESSONS, GIT_QUIZ_Q
 from figs import fig_rstudio, fig_fastq, fig_multiqc, fig_cluster, fig_git_areas, fig_git_branch, fig_nextflow, fig_16s, fig_shotgun
-FIG_RSTUDIO = fig_rstudio()
-from lessons_qc import QC_PUBLIC, QC_EX_SRA_LEN, QC_EX_SRA_PAIRS, QC_EX_SRA_QUAL, QC_FASTQ, QC_RUN, QC_MODULES, QC_MULTIQC, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC, QC_QUIZ_Q
+from figs import fig_rstudio_real
+FIG_RSTUDIO = fig_rstudio_real()
+from lessons_qc import QC_REAL, QC_PUBLIC, QC_EX_SRA_LEN, QC_EX_SRA_PAIRS, QC_EX_SRA_QUAL, QC_FASTQ, QC_RUN, QC_MODULES, QC_MULTIQC, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC, QC_QUIZ_Q
 from lessons_data import PY_BASICS, PY_EX_AGE, PD_INTRO, PD_EX, R_BASICS, R_EX_BMI, R_QUIZ_EXTRA, PY_QUIZ_EXTRA, R_QUIZ_DF, R_QUIZ_LIB, R_QUIZ_PROJ
 
 POOL = {}
@@ -465,7 +466,7 @@ COURSES = [
     ("FastQC ve MultiQC'yi çalıştırıp raporlarını açmak", "run FastQC and MultiQC and open their reports"),
     ("amplikon ve shotgun verisinde hangi FastQC uyarılarının normal olduğunu ayırt etmek", "tell which FastQC warnings are normal for amplicon and shotgun data"),
     ("MultiQC tablosunda sorunlu örnekleri bulmak", "find problem samples in a MultiQC table")],
-   [QC_FASTQ, QC_PUBLIC, QC_EX_SRA_LEN, QC_EX_SRA_PAIRS, QC_EX_SRA_QUAL, QC_RUN, QC_MODULES, QC_MULTIQC, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC,
+   [QC_FASTQ, QC_PUBLIC, QC_EX_SRA_LEN, QC_EX_SRA_PAIRS, QC_EX_SRA_QUAL, QC_RUN, QC_MODULES, QC_MULTIQC, QC_REAL, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC,
     QZ("qqc", "Kalite kontrol sınavı", "Quality control quiz", QC_QUIZ_Q)],
    prereq=[("course-terminal", "Terminal temelleri", "Terminal basics"), ("course-text", "Metin işleme (awk, cut)", "Text processing (awk, cut)")]),
  COURSE("course-16s", "🧬", "micro", "16S rRNA amplikon analizi", "16S rRNA amplicon analysis",

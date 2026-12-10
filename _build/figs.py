@@ -352,3 +352,46 @@ def fig_shotgun():
     return FIG(s, W, H,
         "Shotgun analizinin ana yolları. İlk üç adım her yolda ortaktır; sonra soruya göre bir ya da birkaç dal seçilir. nf-core/taxprofiler üst iki dalı, nf-core/mag alttaki dalı çalıştırır.",
         "The main routes of a shotgun analysis. The first three steps are shared; then you pick one or more branches depending on the question. nf-core/taxprofiler runs the top two branches, nf-core/mag the bottom one.", mid)
+
+
+# ------------------------------------------------------------------ real images
+def IMG(src, cap_tr, cap_en, alt="", w=None):
+    st = f' style="max-width:{w}px"' if w else ""
+    return (f'<figure class="fig shotfig"><img src="img/{src}" alt="{alt}" loading="lazy"{st}>'
+            f'<figcaption>{T(cap_tr, cap_en)}</figcaption></figure>')
+
+
+def IMG2(a, b, la, lb, cap_tr, cap_en):
+    def one(src, lab):
+        return f'<div><div class="pairlab">{T(*lab)}</div><img src="img/{src}" alt="" loading="lazy"></div>'
+    return (f'<figure class="fig shotfig"><div class="pair">{one(a, la)}{one(b, lb)}</div>'
+            f'<figcaption>{T(cap_tr, cap_en)}</figcaption></figure>')
+
+
+def fig_rstudio_real():
+    pins = [(1, 30, 40), (2, 30, 88), (3, 84, 30), (4, 84, 74)]
+    p = "".join(f'<span class="pin" style="left:{x}%;top:{y}%">{n}</span>' for n, x, y in pins)
+    return (f'<figure class="fig shotfig"><div class="shot"><img src="img/rstudio.png" alt="RStudio" loading="lazy">{p}</div>'
+            f'<figcaption>{T("RStudio ilk açıldığında. <b>1 Kaynak (Source):</b> betik dosyalarını yazdığın editör; satırı ya da seçimi <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ile ya da sağ üstteki <em>Run</em> düğmesiyle çalıştırırsın. Bu bölme ilk açılışta görünmeyebilir; <em>File → New File → R Script</em> açar. <b>2 Konsol (Console):</b> kodun çalıştığı ve sonuçların yazıldığı yer; üstünde R sürümü ve çalışma klasörü (<code>~/</code>) yazar. <b>3 Ortam (Environment):</b> o an bellekte duran nesneler; bir tabloya tıklarsan açılır. <b>4 Dosyalar, grafikler, paketler, yardım:</b> proje klasörü, çizdiğin grafikler, kurulu paketler ve <code>?vegdist</code> gibi yardım sayfaları burada açılır. Sağ üstteki <em>Project: (None)</em> henüz bir proje açılmadığını gösterir.", "RStudio when first opened. <b>1 Source:</b> the editor where you write script files; run a line or a selection with <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or the <em>Run</em> button at the top right. This pane may not show on first launch; <em>File → New File → R Script</em> opens it. <b>2 Console:</b> where code runs and results are printed; its header shows the R version and the working folder (<code>~/</code>). <b>3 Environment:</b> the objects currently in memory; click a table to open it. <b>4 Files, Plots, Packages, Help:</b> the project folder, the plots you draw, installed packages and help pages such as <code>?vegdist</code> open here. <em>Project: (None)</em> at the top right means no project is open yet.")}</figcaption></figure>')
+
+
+def fig_heat_real():
+    import json
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = json.load(open(os.path.join(here, "srna_status.json")))
+    short = ["Basic stats", "Seq quality", "Read quality", "Seq content", "GC content", "N content", "Length dist.", "Duplication", "Overrep. seqs", "Adapters"]
+    col = {1: "#5bb764", 0.5: "#e6b545", 0.25: "#e0605a"}
+    cw, rh, x0, y0 = 50, 3.2, 20, 84
+    z = d["z"]
+    W, H = x0 + cw * len(short) + 20, y0 + rh * len(z) + 34
+    s = ""
+    for j, m in enumerate(short):
+        s += f'<text transform="translate({x0+j*cw+cw/2+4},{y0-6}) rotate(-45)" style="font-size:10.5px">{m}</text>'
+    for i, row in enumerate(z):
+        for j, v in enumerate(row):
+            s += f'<rect x="{x0+j*cw+1}" y="{y0+i*rh:.1f}" width="{cw-2}" height="{rh+0.3:.1f}" fill="{col.get(v, "#999")}"/>'
+    for k, (lab, v) in enumerate([("pass", 1), ("warn", 0.5), ("fail", 0.25)]):
+        s += f'<rect x="{x0+k*70}" y="{H-22}" width="12" height="12" fill="{col[v]}"/><text x="{x0+k*70+17}" y="{H-12}">{lab}</text>'
+    return FIG(s, W, H,
+        "Gerçek bir koşunun MultiQC <em>Status Checks</em> tablosu: 106 dosya, her satır bir dosya (örnek adları gizlendi). Bu bir mikrobiyom koşusu değil: aşırı temsil edilen diziler tRNA parçalarına benziyor, yani küçük RNA kütüphanesi. Okuma uzunluğu 150 baz, DNA parçaları ise 20–35 baz civarında; bu yüzden hemen her okumada adaptör var ve <em>Adapter Content</em> bütün satırlarda kırmızı. Bu kütüphane türü için beklenen bir durum; 16S ya da shotgun verisinde aynı tablo ciddi bir sorun olurdu.",
+        "The MultiQC <em>Status Checks</em> table of a real run: 106 files, one row per file (sample names hidden). This isn't a microbiome run: the overrepresented sequences look like tRNA fragments, i.e. a small-RNA library. Reads are 150 bases but the DNA fragments are around 20–35 bases, so almost every read contains adapter and <em>Adapter Content</em> is red in every row. That's expected for this library type; in 16S or shotgun data the same table would mean a serious problem.", "hr")
