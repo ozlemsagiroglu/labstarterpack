@@ -19,8 +19,9 @@ The courses are independent of one another and may be taken in any order. Each c
 | | HPC, Slurm and TRUBA | Intermediate |
 | | Nextflow and nf-core | Advanced |
 | Data analysis | Tables with Python | Beginner |
-| | Microbiome statistics in R | Intermediate |
-| Microbiome analyses | 16S rRNA amplicon analysis | Intermediate |
+| | R basics | Beginner |
+| Microbiome analyses | Raw data and quality control | Intermediate |
+| | 16S rRNA amplicon analysis | Intermediate |
 | | Shotgun metagenomics | Advanced |
 
 Each course contains reading sections, exercises that are solved in the learner's own terminal, step-by-step terminal replays for analyses too demanding for a personal computer, and a short quiz.
@@ -53,7 +54,7 @@ Progress is stored in the browser's local storage and is therefore specific to o
 
 ## Editing the content
 
-The page is generated from the sources in `_build/`. Course structure is defined in `courses.py`; lessons, exercises and replays are defined in `content_a.py`, `content_b.py` and `content_c.py`; exercise answers are listed in `build.py`; English versions of code blocks are produced from the translation table in `i18n_code.py`.
+The page is generated from the sources in `_build/`. Course structure is defined in `courses.py`; lessons, exercises and replays are defined in `content_a.py`, `content_b.py`, `content_c.py` and the `lessons_*.py` files; exercise answers are listed in `build.py`; English versions of code blocks are produced from the translation table in `i18n_code.py`.
 
 ```bash
 cd _build

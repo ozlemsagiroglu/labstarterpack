@@ -8,7 +8,8 @@ from content_b import LEVELS_B
 from content_c import LEVELS_C
 from helpers import QUIZ_DATA
 from lessons_git import GIT_LESSONS, GIT_QUIZ_Q
-from lessons_data import PY_BASICS, PY_EX_AGE, PD_INTRO, PD_EX, R_BASICS, R_EX_BMI, R_QUIZ_EXTRA, PY_QUIZ_EXTRA
+from lessons_qc import QC_FASTQ, QC_RUN, QC_MODULES, QC_MULTIQC, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC, QC_QUIZ_Q
+from lessons_data import PY_BASICS, PY_EX_AGE, PD_INTRO, PD_EX, R_BASICS, R_EX_BMI, R_QUIZ_EXTRA, PY_QUIZ_EXTRA, R_QUIZ_DF, R_QUIZ_LIB
 
 POOL = {}
 for lv in LEVELS_A + LEVELS_B + LEVELS_C:
@@ -157,7 +158,7 @@ S16_OPTIONS = LESSON("s-options", "16S için araç seçenekleri", "Tool options 
         ("nf-core/ampliseq", "Topluluk pipeline'ı. Çok sayıda referans veritabanı, 16S dışında 18S/ITS desteği ve QIIME 2 analizleri içerir. Parametre sayısı fazla; esnek ama daha çok ayar ister.", "A community pipeline with many reference databases, 18S/ITS support besides 16S, and QIIME 2 analyses. Many parameters: flexible, but needs more configuration."),
         ("QIIME 2", "Komut satırından adım adım çalışılan bir ekosistem. Denoising için DADA2 ya da Deblur eklentileri var; her çıktı (.qza) hangi komutla üretildiğinin kaydını taşır.", "A command-line ecosystem you run step by step. It offers DADA2 or Deblur for denoising, and every output (.qza) carries a record of the command that produced it."),
         ("DADA2 (R'da elle)", "Her adımı kendin yazarsın; en çok kontrolü verir ve yöntemi öğrenmek için iyidir. Aşağıdaki derste anlatılıyor.", "You write every step yourself; most control, and good for learning the method. Covered in the next lesson."),
-        ("FastQC / MultiQC", "Ham okumaların kalite raporu. Hangi yolu seçersen seç ilk adım olarak çalıştırılır.", "Quality reports for raw reads. Run first whichever route you choose."),
+        ("FastQC / MultiQC", "Ham okumaların kalite raporu. Hangi yolu seçersen seç ilk adım olarak çalıştırılır; nasıl okunacağı \"Ham veri ve kalite kontrolü\" kursunda.", "Quality reports for raw reads. Run first whichever route you choose; how to read them is in the \"Raw data and quality control\" course."),
         ("cutadapt", "Primer ve adaptörleri dizisine göre keser.", "Removes primers and adapters by sequence."),
         ("Trimmomatic", "Klasik bir kalite ve adaptör kesme aracı; kayan pencereyle (<code>SLIDINGWINDOW</code>) düşük kaliteli uçları atar, <code>MINLEN</code> ile kısa kalan okumaları eler. Eski yayınlarda ve pipeline'larda sık geçer. DADA2 ile kullanılacaksa aşağıdaki notlara bak.", "A classic quality and adapter trimmer; it drops low-quality ends with a sliding window (<code>SLIDINGWINDOW</code>) and discards reads that end up too short with <code>MINLEN</code>. Common in older papers and pipelines. If you use it with DADA2, see the notes below."),
         ("FLASH", "Eşli okumaları örtüştükleri yerden birleştirip tek dizi yapar. Birleştirilmiş okumalarla çalışan yöntemler (ör. QIIME 2'de Deblur ya da OTU kümeleme) için kullanılır. DADA2 okumaları kendisi birleştirdiği için onunla genelde gerekmez.", "Merges paired reads where they overlap into one sequence. Used for methods that work on merged reads (e.g. Deblur in QIIME 2, or OTU clustering). DADA2 merges reads itself, so it's usually not needed there."),
@@ -244,6 +245,7 @@ SHOT_OPTIONS = LESSON("sh-options", "Shotgun için araç seçenekleri", "Tool op
 
 SHOT_NOTES = LESSON("sh-notes", "Shotgun'da dikkat edilecekler", "Things to watch in shotgun",
     TBL(["Konu", "Not"], ["Topic", "Note"], [
+        ("Çeşitlilik ve istatistik", "Bracken ya da MetaPhlAn çıktılarını tek bir tür tablosunda birleştirdikten sonra (<code>combine_bracken_outputs.py</code>, <code>merge_metaphlan_tables.py</code>) alfa/beta çeşitlilik ve PERMANOVA, 16S kursundaki <a href='#l6-concepts'>çeşitlilik</a> ve <a href='#l6-r'>vegan</a> derslerindeki gibi yapılır; ASV tablosunun yerini tür tablosu alır.", "After combining Bracken or MetaPhlAn output into one species table (<code>combine_bracken_outputs.py</code>, <code>merge_metaphlan_tables.py</code>), alpha/beta diversity and PERMANOVA work as in the 16S course's <a href='#l6-concepts'>diversity</a> and <a href='#l6-r'>vegan</a> lessons; the species table takes the place of the ASV table.", "Diversity and statistics"),
         ("Veritabanı sürümleri", "HUMAnN, MetaPhlAn'ın ürettiği profili kullanır ve ChocoPhlAn dosyaları belirli bir MetaPhlAn veritabanından üretilir. Sürümler uyuşmazsa HUMAnN'ın taksonomik adımı bozulur.", "HUMAnN builds on the MetaPhlAn profile, and its ChocoPhlAn files are built from a specific MetaPhlAn database. Mismatched versions break HUMAnN's taxonomic step."),
         ("Host temizleme", "Bir çiftin yalnızca bir okuması host'a hizalanıyorsa diğeri de host kökenli olabilir. Çiftin ikisini birlikte atmak, host parçasının eş okuma üzerinden sızmasını önler.", "If only one read of a pair aligns to the host, its mate may be host-derived too. Dropping both reads keeps host fragments from leaking through the mate."),
         ("Örnek başına ya da birleşik assembly", "Örnek başına assembly suş farklılıklarını ayrı tutar; birleşik (co-)assembly az okumalı örneklerde daha uzun contig verebilir ama suşları tek bir parçalı diziye karıştırabilir.", "Per-sample assembly keeps strain variation apart; co-assembly can give longer contigs for shallow samples but may merge strains into one fragmented consensus."),
@@ -404,28 +406,43 @@ COURSES = [
     ("Shannon çeşitliliğini kendin hesaplamak", "compute Shannon diversity yourself")],
    [PY_SETUP, PY_BASICS, PY_EX_AGE, PD_INTRO, PD_EX] + take("l6-python", "l6_shannon") + [QZ("qp", "Python sınavı", "Python quiz", [PY_QUIZ_EXTRA, "pyrel", "pyzero", ("q6", 0)])],
    prereq=[("course-terminal", "Terminal temelleri", "Terminal basics"), ("course-conda", "conda (kurulum için)", "conda (for installing)")]),
- COURSE("course-r", "📊", "data", "R ile mikrobiyom istatistiği", "Microbiome statistics in R",
-   "R temelleri, vegan, phyloseq; alfa/beta çeşitlilik, PERMANOVA.", "R basics, vegan, phyloseq; alpha/beta diversity, PERMANOVA.",
-   "R'ı ilk kez kullanan biri için: önce dilin temelleri, sonra çeşitlilik ölçüleri ve bunların R'da hesaplanması.",
-   "For someone using R for the first time: language basics first, then diversity measures and how to compute them in R.",
-   "4–5 saat", "4–5 hours", 2,
-   [("vektör ve data.frame ile çalışıp tablodan değer seçmek", "work with vectors and data frames and pick values from a table"),
-    ("alfa ve beta çeşitliliği birbirinden ayırmak", "tell alpha diversity from beta diversity"),
-    ("vegan ile Bray-Curtis uzaklığı ve PCoA hesaplamak", "compute Bray-Curtis distances and a PCoA with vegan"),
-    ("tabloları bir phyloseq nesnesinde birleştirmek", "combine tables into a phyloseq object")],
-   [R_SETUP, R_BASICS, R_EX_BMI] + take("l6-concepts", "l6-r", "l6_bray") + [QZ("qr", "R sınavı", "R quiz", [R_QUIZ_EXTRA, ("q6", 1), ("q6", 2), ("q6", 3)])],
+ COURSE("course-r", "📊", "data", "R temelleri", "R basics",
+   "R'ı kurmak ve başlatmak, vektörler, data.frame, tablo okuma, paketler.", "Installing and starting R, vectors, data frames, reading tables, packages.",
+   "R'ı ilk kez kullanan biri için dilin temelleri. Mikrobiyom istatistiği (çeşitlilik, PERMANOVA) bu temellerin üzerine 16S kursunda anlatılıyor.",
+   "Language basics for someone using R for the first time. Microbiome statistics (diversity, PERMANOVA) build on these in the 16S course.",
+   "2–3 saat", "2–3 hours", 1,
+   [("R'ı alıştırma klasöründe başlatıp bir tabloyu okumak", "start R in the exercise folder and read a table"),
+    ("vektör ve data.frame ile çalışıp tablodan değer seçmek", "work with vectors and data frames and pick values from a table"),
+    ("paket kurup her oturumda yüklemek", "install packages and load them in each session")],
+   [R_SETUP, R_BASICS, R_EX_BMI] + [QZ("qr", "R sınavı", "R quiz", [R_QUIZ_EXTRA, R_QUIZ_DF, R_QUIZ_LIB])],
    prereq=[("course-terminal", "Terminal temelleri (ya da RStudio)", "Terminal basics (or RStudio)")]),
+ COURSE("course-qc", "🔎", "micro", "Ham veri ve kalite kontrolü", "Raw data and quality control",
+   "FASTQ biçimi, FastQC ve MultiQC raporları; 16S ve shotgun'da neyin normal olduğu.", "The FASTQ format, FastQC and MultiQC reports; what's normal in 16S and shotgun data.",
+   "Sekanslama merkezinden gelen dosyaları tanımak, kalite raporlarını okumak ve hangi uyarının gerçekten sorun olduğuna karar vermek.",
+   "Get to know the files from the sequencing facility, read quality reports, and decide which warnings are real problems.",
+   "2–3 saat", "2–3 hours", 2,
+   [("bir FASTQ başlığını ve kalite satırını okumak", "read a FASTQ header and quality line"),
+    ("R1 ve R2 dosyalarının eşleştiğini kontrol etmek", "check that R1 and R2 files match"),
+    ("FastQC ve MultiQC'yi çalıştırıp raporlarını açmak", "run FastQC and MultiQC and open their reports"),
+    ("amplikon ve shotgun verisinde hangi FastQC uyarılarının normal olduğunu ayırt etmek", "tell which FastQC warnings are normal for amplicon and shotgun data"),
+    ("MultiQC tablosunda sorunlu örnekleri bulmak", "find problem samples in a MultiQC table")],
+   [QC_FASTQ, QC_RUN, QC_MODULES, QC_MULTIQC, QC_AFTER, QC_EX_LOW, QC_EX_PAIR, QC_EX_ADAPT, QC_EX_GC,
+    QZ("qqc", "Kalite kontrol sınavı", "Quality control quiz", QC_QUIZ_Q)],
+   prereq=[("course-terminal", "Terminal temelleri", "Terminal basics"), ("course-text", "Metin işleme (awk, cut)", "Text processing (awk, cut)")]),
  COURSE("course-16s", "🧬", "micro", "16S rRNA amplikon analizi", "16S rRNA amplicon analysis",
-   "Tasarım, araç seçenekleri (nf-core/ampliseq, QIIME 2, DADA2), ön işleme.", "Design, tool options (nf-core/ampliseq, QIIME 2, DADA2), preprocessing.",
+   "Tasarım, araç seçenekleri (nf-core/ampliseq, QIIME 2, DADA2), ön işleme, çeşitlilik ve PERMANOVA.", "Design, tool options (nf-core/ampliseq, QIIME 2, DADA2), preprocessing, diversity and PERMANOVA.",
    "Ham okumalardan ASV tablosuna ve istatistiğe kadar her adımda ne olduğunu ve neye bakılacağını öğrenmek.",
    "Learn what happens at every step from raw reads to ASV table and statistics, and what to check.",
-   "5–6 saat", "5–6 hours", 2,
+   "7–8 saat", "7–8 hours", 2,
    [("16S'in neyi ölçtüğünü ve sınırlarını açıklamak", "explain what 16S measures and where its limits are"),
     ("DADA2 adımlarının çıktılarını yorumlamak", "interpret the output of each DADA2 step"),
-    ("araç seçeneklerini ve ön işleme kararlarını tartmak", "weigh the tool options and preprocessing decisions")],
+    ("araç seçeneklerini ve ön işleme kararlarını tartmak", "weigh the tool options and preprocessing decisions"),
+    ("alfa ve beta çeşitliliği birbirinden ayırmak", "tell alpha diversity from beta diversity"),
+    ("vegan ile Bray-Curtis uzaklığı, PCoA ve PERMANOVA hesaplamak", "compute Bray-Curtis distances, a PCoA and PERMANOVA with vegan")],
    [S16_TERMS] + take("l7-design", "l7-16s") + [S16_OPTIONS, S16_LAB, S16_PITFALLS] + take("r7_16s", "l7_filtered_asvs", "l7_min_depth", "l7_top_genus_treat") +
-   [QZ("q16", "16S sınavı", "16S quiz", [("q7", 0), ("q7", 1), "flash", "maxee", ("q7", 3)])],
-   prereq=[("course-r", "R ile mikrobiyom", "Microbiome in R"), ("course-python", "Python (alıştırmalar için)", "Python (for the exercises)")]),
+   take("l6-concepts", "l6-r", "l6_bray") +
+   [QZ("q16", "16S sınavı", "16S quiz", [("q7", 0), ("q7", 1), "flash", "maxee", ("q7", 3), ("q6", 1), ("q6", 2), ("q6", 3)])],
+   prereq=[("course-qc", "Ham veri ve kalite kontrolü", "Raw data and quality control"), ("course-r", "R temelleri", "R basics"), ("course-python", "Python (alıştırmalar için)", "Python (for the exercises)")]),
  COURSE("course-shotgun", "🧫", "micro", "Shotgun metagenomik", "Shotgun metagenomics",
    "Araç seçenekleri (nf-core/taxprofiler, mag, bioBakery, Kraken2), host temizleme, MAG.", "Tool options (nf-core/taxprofiler, mag, bioBakery, Kraken2), host removal, MAGs.",
    "Shotgun verisinin her adımında ne olduğunu ve raporların nasıl okunduğunu öğrenmek. Çalışma tasarımı notları 16S kursunun ilk dersinde.",
@@ -436,13 +453,13 @@ COURSES = [
     ("fonksiyonel analiz ve MAG adımlarının ne yaptığını açıklamak", "explain what the functional analysis and MAG steps do")],
    [SHOT_TERMS] + take("l7-shotgun") + [SHOT_OPTIONS, SHOT_NOTES] + take("r7_shotgun", "l7_host_m02", "l7_top_species_m03", "l7_akk_m04") +
    [QZ("qs", "Shotgun sınavı", "Shotgun quiz", [("q7", 2), ("q7", 4), "krakmeta"])],
-   prereq=[("course-text", "Metin işleme", "Text processing"), ("course-hpc", "HPC (gerçek veri için)", "HPC (for real data)")]),
+   prereq=[("course-qc", "Ham veri ve kalite kontrolü", "Raw data and quality control"), ("course-text", "Metin işleme", "Text processing"), ("course-hpc", "HPC (gerçek veri için)", "HPC (for real data)")]),
 ]
 
 # "Ne yapacaksın?" yolları / learning paths
 PATHS = [
- {"id": "p16s", "tr": "16S verisi analiz edeceğim", "en": "I'll analyse 16S data", "courses": ["course-setup", "course-terminal", "course-r", "course-16s"]},
- {"id": "pshot", "tr": "Shotgun verisi analiz edeceğim", "en": "I'll analyse shotgun data", "courses": ["course-setup", "course-terminal", "course-text", "course-conda", "course-hpc", "course-shotgun"]},
+ {"id": "p16s", "tr": "16S verisi analiz edeceğim", "en": "I'll analyse 16S data", "courses": ["course-setup", "course-terminal", "course-text", "course-qc", "course-r", "course-16s"]},
+ {"id": "pshot", "tr": "Shotgun verisi analiz edeceğim", "en": "I'll analyse shotgun data", "courses": ["course-setup", "course-terminal", "course-text", "course-conda", "course-hpc", "course-qc", "course-shotgun"]},
  {"id": "pr", "tr": "Sadece R ile çalışacağım", "en": "I'll only work in R", "courses": ["course-r", "course-16s"]},
  {"id": "ptruba", "tr": "TRUBA'da iş çalıştıracağım", "en": "I'll run jobs on TRUBA", "courses": ["course-terminal", "course-text", "course-conda", "course-containers", "course-hpc"]},
  {"id": "pnf", "tr": "nf-core pipeline'ı çalıştıracağım", "en": "I'll run nf-core pipelines", "courses": ["course-terminal", "course-conda", "course-containers", "course-nextflow"]},

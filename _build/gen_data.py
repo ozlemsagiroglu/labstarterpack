@@ -275,6 +275,56 @@ comp/gcc/12.2.0
 lib/openmpi/4.1.5
 """)
 
+
+# ---------------------------------------------------------------- QC tables (MultiQC general FastQC table)
+QC_COLS = ["Sample", "Filename", "File type", "Encoding", "Total Sequences", "Sequences flagged as poor quality",
+           "Sequence length", "%GC", "total_deduplicated_percentage", "avg_sequence_length",
+           "basic_statistics", "per_base_sequence_quality", "per_tile_sequence_quality", "per_sequence_quality_scores",
+           "per_base_sequence_content", "per_sequence_gc_content", "per_base_n_content", "sequence_length_distribution",
+           "sequence_duplication_levels", "overrepresented_sequences", "adapter_content"]
+def qc_row(sample, fname, n, length, gc, dedup, st):
+    keys = QC_COLS[10:]
+    return [sample, fname, "Conventional base calls", "Sanger / Illumina 1.9", str(n), "0", length, str(gc),
+            f"{dedup:.2f}", length.split("-")[-1]] + [st.get(k, "pass") for k in keys]
+
+qrng = random.Random(7)
+amp = {"P01": 48213, "P02": 61877, "P03": 39504, "P04": 72190, "P05": 55031, "P06": 44768,
+       "P07": 3214, "P08": 58902, "P09": 50377, "P10": 46655, "NEG1": 1045, "PCRNEG": 212}
+rows = []
+for smp, n in amp.items():
+    for r in ("R1", "R2"):
+        st = {"per_base_sequence_content": "fail", "sequence_duplication_levels": "fail",
+              "overrepresented_sequences": "fail", "per_sequence_gc_content": qrng.choice(["warn", "fail"])}
+        if r == "R2":
+            st["per_base_sequence_quality"] = "warn" if smp not in ("P04",) else "fail"
+        nn = n
+        if smp == "P09" and r == "R2":
+            nn = 31840                       # truncated / incomplete R2 file
+        length = "35-301"
+        if smp in ("NEG1", "PCRNEG"):
+            st["adapter_content"] = "fail"   # primer/adapter dimers: very short inserts
+            st["per_sequence_gc_content"] = "fail"
+            dedup = qrng.uniform(1.5, 4.0)
+        else:
+            dedup = qrng.uniform(3.0, 9.0)
+        gc = qrng.randint(52, 55) if smp not in ("NEG1", "PCRNEG") else qrng.randint(47, 50)
+        rows.append(qc_row(f"{smp}_{r}", f"{smp}_S{list(amp).index(smp)+1}_L001_{r}_001.fastq.gz", nn, length, gc, dedup, st))
+w("qc/16s_multiqc_fastqc.txt", "\t".join(QC_COLS) + "\n" + "".join("\t".join(x) + "\n" for x in rows))
+
+shot = {"M01": (1250000, 46), "M02": (980000, 43), "M03": (1540000, 47), "M04": (1105000, 45)}
+rows = []
+for smp, (n, gc) in shot.items():
+    for r in ("R1", "R2"):
+        st = {"per_base_sequence_content": "warn", "sequence_duplication_levels": "warn" if smp != "M03" else "pass",
+              "adapter_content": "warn" if smp == "M04" else "pass"}
+        if smp == "M02":
+            st["per_sequence_gc_content"] = "fail"   # second peak around 41 % (human DNA)
+        if r == "R2":
+            st["per_base_sequence_quality"] = "warn" if smp == "M04" else "pass"
+        rows.append(qc_row(f"{smp}_{r}", f"{smp}_{r}.fastq.gz", n, "151", gc + (0 if r == "R1" else qrng.choice([0, 1])),
+                           qrng.uniform(78, 92), st))
+w("qc/shotgun_multiqc_fastqc.txt", "\t".join(QC_COLS) + "\n" + "".join("\t".join(x) + "\n" for x in rows))
+
 # ---------------------------------------------------------------- first-step file
 w("README_FIRST.txt", """Hoş geldin! / Welcome!
 

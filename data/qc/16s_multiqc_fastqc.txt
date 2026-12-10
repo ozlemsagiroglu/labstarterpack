@@ -1,0 +1,25 @@
+Sample	Filename	File type	Encoding	Total Sequences	Sequences flagged as poor quality	Sequence length	%GC	total_deduplicated_percentage	avg_sequence_length	basic_statistics	per_base_sequence_quality	per_tile_sequence_quality	per_sequence_quality_scores	per_base_sequence_content	per_sequence_gc_content	per_base_n_content	sequence_length_distribution	sequence_duplication_levels	overrepresented_sequences	adapter_content
+P01_R1	P01_S1_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	48213	0	35-301	55	8.69	301	pass	pass	pass	pass	fail	fail	pass	pass	fail	fail	pass
+P01_R2	P01_S1_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	48213	0	35-301	52	3.43	301	pass	warn	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P02_R1	P02_S2_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	61877	0	35-301	53	6.50	301	pass	pass	pass	pass	fail	fail	pass	pass	fail	fail	pass
+P02_R2	P02_S2_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	61877	0	35-301	55	3.52	301	pass	warn	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P03_R1	P03_S3_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	39504	0	35-301	55	4.44	301	pass	pass	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P03_R2	P03_S3_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	39504	0	35-301	52	7.96	301	pass	warn	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P04_R1	P04_S4_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	72190	0	35-301	52	6.78	301	pass	pass	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P04_R2	P04_S4_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	72190	0	35-301	53	3.30	301	pass	fail	pass	pass	fail	fail	pass	pass	fail	fail	pass
+P05_R1	P05_S5_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	55031	0	35-301	53	6.34	301	pass	pass	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P05_R2	P05_S5_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	55031	0	35-301	52	5.51	301	pass	warn	pass	pass	fail	fail	pass	pass	fail	fail	pass
+P06_R1	P06_S6_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	44768	0	35-301	53	6.36	301	pass	pass	pass	pass	fail	fail	pass	pass	fail	fail	pass
+P06_R2	P06_S6_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	44768	0	35-301	53	6.49	301	pass	warn	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P07_R1	P07_S7_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	3214	0	35-301	52	3.58	301	pass	pass	pass	pass	fail	fail	pass	pass	fail	fail	pass
+P07_R2	P07_S7_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	3214	0	35-301	55	6.71	301	pass	warn	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P08_R1	P08_S8_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	58902	0	35-301	55	7.66	301	pass	pass	pass	pass	fail	fail	pass	pass	fail	fail	pass
+P08_R2	P08_S8_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	58902	0	35-301	53	5.17	301	pass	warn	pass	pass	fail	fail	pass	pass	fail	fail	pass
+P09_R1	P09_S9_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	50377	0	35-301	53	7.19	301	pass	pass	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P09_R2	P09_S9_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	31840	0	35-301	55	6.45	301	pass	warn	pass	pass	fail	warn	pass	pass	fail	fail	pass
+P10_R1	P10_S10_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	46655	0	35-301	54	7.38	301	pass	pass	pass	pass	fail	fail	pass	pass	fail	fail	pass
+P10_R2	P10_S10_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	46655	0	35-301	55	3.71	301	pass	warn	pass	pass	fail	warn	pass	pass	fail	fail	pass
+NEG1_R1	NEG1_S11_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	1045	0	35-301	48	3.39	301	pass	pass	pass	pass	fail	fail	pass	pass	fail	fail	fail
+NEG1_R2	NEG1_S11_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	1045	0	35-301	47	2.55	301	pass	warn	pass	pass	fail	fail	pass	pass	fail	fail	fail
+PCRNEG_R1	PCRNEG_S12_L001_R1_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	212	0	35-301	49	2.35	301	pass	pass	pass	pass	fail	fail	pass	pass	fail	fail	fail
+PCRNEG_R2	PCRNEG_S12_L001_R2_001.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	212	0	35-301	50	2.95	301	pass	warn	pass	pass	fail	fail	pass	pass	fail	fail	fail

@@ -94,3 +94,10 @@ R_QUIZ_EXTRA = ("R'da <code>x &lt;- c(10, 20, 30)</code> ise <code>x[1]</code> n
 PY_QUIZ_EXTRA = ("Python'da <code>ornekler = [\"S01\", \"S02\", \"S03\"]</code> ise <code>ornekler[1]</code> nedir?", "In Python, if <code>samples = [\"S01\", \"S02\", \"S03\"]</code>, what is <code>samples[1]</code>?",
     [("\"S01\"", "\"S01\""), ("\"S02\"", "\"S02\""), ("Hata", "An error")], 1,
     "Python'da sayım 0'dan başlar.", "Python counts from 0.")
+
+R_QUIZ_DF = ("<code>meta[meta$group == \"Control\", ]</code> ne döndürür?", "What does <code>meta[meta$group == \"Control\", ]</code> return?",
+    [("Control grubundaki satırları, bütün sütunlarıyla", "The rows in the Control group, with all columns"), ("Yalnızca group sütununu", "Only the group column"), ("Bir hata", "An error")], 0,
+    "Virgülden önceki koşul satırları seçer; virgülden sonrası boş olduğu için bütün sütunlar gelir.", "The condition before the comma selects rows; nothing after the comma means all columns.")
+R_QUIZ_LIB = ("vegan'ı dün kurdun. Bugün yeni bir R oturumunda <code>vegdist</code> \"could not find function\" hatası veriyor. Ne yapmalısın?", "You installed vegan yesterday. Today, in a new R session, <code>vegdist</code> gives \"could not find function\". What should you do?",
+    [("Paketi yeniden kurmak", "Reinstall the package"), ("<code>library(vegan)</code> ile paketi yüklemek", "Load the package with <code>library(vegan)</code>"), ("R'ı yeniden kurmak", "Reinstall R")], 1,
+    "Paket bir kez kurulur ama her oturumda yüklenmesi gerekir.", "A package is installed once but must be loaded in every session.")

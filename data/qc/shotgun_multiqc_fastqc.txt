@@ -1,0 +1,9 @@
+Sample	Filename	File type	Encoding	Total Sequences	Sequences flagged as poor quality	Sequence length	%GC	total_deduplicated_percentage	avg_sequence_length	basic_statistics	per_base_sequence_quality	per_tile_sequence_quality	per_sequence_quality_scores	per_base_sequence_content	per_sequence_gc_content	per_base_n_content	sequence_length_distribution	sequence_duplication_levels	overrepresented_sequences	adapter_content
+M01_R1	M01_R1.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	1250000	0	151	46	78.96	151	pass	pass	pass	pass	warn	pass	pass	pass	warn	pass	pass
+M01_R2	M01_R2.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	1250000	0	151	46	91.23	151	pass	pass	pass	pass	warn	pass	pass	pass	warn	pass	pass
+M02_R1	M02_R1.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	980000	0	151	43	84.64	151	pass	pass	pass	pass	warn	fail	pass	pass	warn	pass	pass
+M02_R2	M02_R2.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	980000	0	151	43	78.85	151	pass	pass	pass	pass	warn	fail	pass	pass	warn	pass	pass
+M03_R1	M03_R1.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	1540000	0	151	47	87.82	151	pass	pass	pass	pass	warn	pass	pass	pass	pass	pass	pass
+M03_R2	M03_R2.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	1540000	0	151	48	81.98	151	pass	pass	pass	pass	warn	pass	pass	pass	pass	pass	pass
+M04_R1	M04_R1.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	1105000	0	151	45	83.40	151	pass	pass	pass	pass	warn	pass	pass	pass	warn	pass	warn
+M04_R2	M04_R2.fastq.gz	Conventional base calls	Sanger / Illumina 1.9	1105000	0	151	46	78.32	151	pass	warn	pass	pass	warn	pass	pass	pass	warn	pass	warn
